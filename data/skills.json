@@ -796,6 +796,91 @@
       "income": 0.96,
       "source": "用户设定",
       "desc": "1700 万行 Lean 拿下百年数学圣杯，转头让画 13 个鸡蛋全员画出 14 个——当代 AI 的终极魔幻现实。"
+    },
+    {
+      "id": "subagent-relay-squad",
+      "name": "子 Agent 接力外包团",
+      "requires": [
+        {
+          "vendor": "chatgpt",
+          "series": "gpt6"
+        },
+        {
+          "vendor": "gemini",
+          "series": "gemini4"
+        },
+        {
+          "vendor": "deepseek",
+          "series": "deepseek_v4"
+        }
+      ],
+      "vendorPower": {
+        "chatgpt": 1.08,
+        "gemini": 1.1,
+        "deepseek": 1.12
+      },
+      "income": 1.12,
+      "issuer": "全自动工作流",
+      "desc": "高阶模型写设计案、轻量模型做代码勘探、开源主力负责批量落盘——分工外包后全军算力与产出齐涨。"
+    },
+    {
+      "id": "coding-plan-all-in",
+      "name": "包月 Coding Plan 永动机",
+      "requires": [
+        {
+          "vendor": "glm",
+          "series": "glm5"
+        },
+        {
+          "vendor": "minimax",
+          "series": "m3"
+        },
+        {
+          "vendor": "kimi",
+          "series": "k3"
+        }
+      ],
+      "power": 1.12,
+      "income": 1.14,
+      "issuer": "包月打工人",
+      "desc": "把国产三家包月编程套餐全开上，凌晨三点也不心疼 Token 表，直接把自动循环拉到满载。"
+    },
+    {
+      "id": "multimodal-sidecar",
+      "name": "多模态全端侧双响炮",
+      "requires": [
+        {
+          "vendor": "qwen",
+          "series": "qwen38"
+        },
+        {
+          "vendor": "doubao",
+          "series": "seed21"
+        }
+      ],
+      "power": 1.1,
+      "income": 1.14,
+      "desc": "视觉理解加语音视频生成无缝衔接，端侧与多模态流水线把任务吞吐顶上新台阶。"
+    },
+    {
+      "id": "x-memecoin-dev",
+      "name": "吃瓜热修特种兵",
+      "requires": [
+        {
+          "vendor": "grok",
+          "series": "grok4"
+        },
+        {
+          "vendor": "qwen",
+          "series": "qwen38"
+        }
+      ],
+      "vendorPower": {
+        "grok": 1.12,
+        "qwen": 1.08
+      },
+      "income": 1.09,
+      "desc": "前脚顺着 X 实时流吃瓜，后脚用开源权重本地打补丁，边冲浪边交付两不误。"
     }
   ]
 }

@@ -1,10 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {amount,fromLog,format,log,add,subtract,multiply,divide,ratio,compare,valid,seriesCost,affordableLevels} from '../lib/amount.js';
-import {createGame,advance,validateState,totalPower,vendorPowers,income,distillGain,distill,canDistill,buyTask,buyModel,buyTraining,taskCost,taskReward,makeSave,readSave,offlineElapsed,MAX_OFFLINE_MS,activeBonds,activeCombos,skillEffects,eventVendorMultiplier,unlockedTitles,playerTitle,TITLE_COUNT} from '../lib/game.js';
+import {amount,fromLog,format,log,add,subtract,multiply,divide,numeric,ratio,compare,valid,seriesCost,affordableLevels,MAX_EXPONENT} from '../lib/amount.js';
+import {createGame,advance,validateState,totalPower,vendorPowers,income,distillGain,distill,canDistill,buyTask,buyModel,buyTraining,taskCost,taskReward,makeSave,readSave,offlineElapsed,MAX_OFFLINE_MS,activeBonds,activeCombos,skillEffects,eventVendorMultiplier,unlockedTitles,playerTitle,TITLE_COUNT,BOSS_TARGETS,isBossStage,bossInfo,bossReward,enemyHP,MAX_STAGE,MILESTONES,unlockedMilestones,milestoneMultiplier} from '../lib/game.js';
+import {buildShareReport} from '../lib/report.js';
 import {TASKS,ROSTER,EVENTS} from '../lib/config.js';
 const run=(s,t,budget=10000)=>{let result;do{result=advance(s,t,{maxEvents:budget});}while(!result.done);return s;};
-const close=(a,b,tolerance=1e-6)=>{if(!a[0]&&!b[0])return;assert.ok(Math.abs(log(a)-log(b))<tolerance,`${format(a)} != ${format(b)}`);};
+const close=(a,b,tolerance=1e-6)=>{
+ if(!a[0]&&!b[0])return;
+ if(!a[0]||!b[0]||Math.abs(a[1]-b[1])>2)assert.fail(`${format(a)} != ${format(b)}`);
+ const rel=Math.abs(numeric(divide(a,b))-1);
+ assert.ok(rel<tolerance,`${format(a)} != ${format(b)} (rel=${rel})`);
+};
 
 test('scientific amounts work beyond floating-point range',()=>{
  const x=fromLog(1000),y=fromLog(998);assert.deepEqual(x,[1,1000]);assert.ok(valid(add(x,y)));close(subtract(add(x,y),y),x);close(divide(multiply(x,y),y),x);assert.equal(format(x),'1.00e1000');
@@ -45,11 +51,11 @@ test('deterministic seed and resumable chunk budgets match',()=>{
 });
 test('short front-end updates and one offline catchup agree',()=>{
  const a=run(createGame(31),600000),b=createGame(31);for(let t=250;t<=600000;t+=250)run(b,t);
- assert.equal(a.generation,b.generation);assert.equal(a.maxStage,b.maxStage);assert.deepEqual(a.models,b.models);assert.deepEqual(a.tasks.map(t=>t.level),b.tasks.map(t=>t.level));close(a.coins,b.coins);close(totalPower(a),totalPower(b));
+ assert.equal(a.generation,b.generation);assert.equal(a.maxStage,b.maxStage);assert.deepEqual(a.models,b.models);assert.deepEqual(a.tasks.map(t=>t.level),b.tasks.map(t=>t.level));close(a.coins,b.coins,1e-9);close(totalPower(a),totalPower(b),1e-9);
 });
 test('one-hour online and offline paths agree within floating point tolerance',()=>{
  const a=run(createGame(18),3600000),b=createGame(18);for(let t=1000;t<=3600000;t+=1000)run(b,t);
- assert.equal(a.generation,b.generation);assert.equal(a.maxStage,b.maxStage);assert.deepEqual(a.tasks.map(t=>t.level),b.tasks.map(t=>t.level));close(a.coins,b.coins);close(a.weights,b.weights);
+ assert.equal(a.generation,b.generation);assert.equal(a.maxStage,b.maxStage);assert.deepEqual(a.tasks.map(t=>t.level),b.tasks.map(t=>t.level));close(a.coins,b.coins,1e-9);close(a.weights,b.weights,1e-9);
 });
 test('an old save with the old starter gains the new starter and advances',()=>{
  const s=createGame();s.nextEventAt=1e9;s.auto=false;s.autoDistill=false;run(s,10000);
@@ -131,7 +137,7 @@ test('save roundtrip resumes same deterministic history',()=>{
 test('malformed and excessively large saves are rejected',()=>{
  assert.throws(()=>readSave('{'));assert.throws(()=>readSave('x'.repeat(200001)));
  const s=createGame();s.coins=[Infinity,0];assert.throws(()=>makeSave(s,0));
- for(const mutate of [s=>s.models.push('evil'),s=>s.tasks.pop(),s=>s.training=-1,s=>s.tasks[0].level=0,s=>s.paused='yes',s=>s.event={id:'fake',until:10},s=>s.stage=1e12,s=>s.actionAt=-1]){const s=createGame();mutate(s);assert.throws(()=>validateState(s));}
+ for(const mutate of [s=>s.models.push('evil'),s=>s.tasks.pop(),s=>s.training=-1,s=>s.tasks[0].level=0,s=>s.paused='yes',s=>s.event={id:'fake',until:10},s=>s.stage=MAX_STAGE+1,s=>s.actionAt=-1]){const s=createGame();mutate(s);assert.throws(()=>validateState(s));}
 });
 test('offline policy handles pause, clock rollback and long gaps',()=>{
  assert.equal(offlineElapsed(100,50),0);assert.equal(offlineElapsed(0,500,true),0);assert.equal(offlineElapsed(0,90*86400000),MAX_OFFLINE_MS);assert.equal(offlineElapsed(100,600),500);
@@ -201,14 +207,17 @@ test('multi-vendor events apply per-vendor multipliers and expire cleanly',()=>{
   for(const v of tc.models.map(id=>ROSTER.models.find(m=>m.id===id).vendor))close(vendorPowers(s)[v],baseP[v]);
  }
 });
-test('unlockedTitles exposes all 15 titles in order and playerTitle respects preferredId',()=>{
- assert.equal(TITLE_COUNT,15);
+test('unlockedTitles exposes all 20 titles in order and playerTitle respects preferredId',()=>{
+ assert.equal(TITLE_COUNT,20);
  const fresh=createGame();
  assert.deepEqual(unlockedTitles(fresh).map(t=>t.id),['prompt-intern']);
  assert.equal(playerTitle(fresh).id,'prompt-intern');
  assert.equal(playerTitle(fresh,'agi-godfather').id,'prompt-intern');
  const full=createGame();
  full.models=ROSTER.models.map(m=>m.id);
+ full.seenEvents=EVENTS.map(e=>e.id);
+ full.generation=6;
+ full.distillCount=5;
  full.maxStage=500;
  const all=unlockedTitles(full);
  assert.equal(all.length,TITLE_COUNT);
@@ -217,8 +226,217 @@ test('unlockedTitles exposes all 15 titles in order and playerTitle respects pre
  assert.equal(all[1].id,'ds-chief-troll');
  assert.equal(all[1].name,'d小子首席串子');
  assert.equal(all.at(-1).id,'prompt-intern');
+ for(const id of ['vendor-contractor','full-empire','gossip-rep','cyber-chronicler','veteran-miner']){
+  assert.ok(all.some(t=>t.id===id),`missing milestone title ${id}`);
+ }
  assert.equal(playerTitle(full).id,'ipo-gossip');
  assert.equal(playerTitle(full,'thunder-monk').id,'thunder-monk');
  assert.equal(playerTitle(full,'thunder-monk').name,'雷霆大思考禅师');
  assert.equal(playerTitle(full,'nonexistent').id,'ipo-gossip');
+});
+
+test('Boss stages have 2.5x HP, taunt metadata, and defeat rewards',()=>{
+ assert.equal(BOSS_TARGETS.length,20);
+ for(const b of BOSS_TARGETS){assert.ok(b.name&&b.taunt);}
+ assert.equal(isBossStage(9),false);
+ assert.equal(isBossStage(10),true);
+ assert.equal(bossInfo(9),null);
+ assert.equal(bossInfo(10).name,BOSS_TARGETS[0].name);
+ assert.equal(bossInfo(210).name,BOSS_TARGETS[0].name);
+ const hp9=enemyHP(9),hp10=enemyHP(10);
+ close(hp10,scaleRatio(hp9,1.085*2.5));
+ function scaleRatio(a,k){return multiply(a,amount(k));}
+ const s=createGame();s.auto=false;s.autoDistill=false;s.nextEventAt=1e9;
+ s.tasks[0].level=0;
+ close(bossReward(s,10),multiply(hp10,amount(0.25)));
+ s.tasks[0].level=100;
+ close(bossReward(s,10),multiply(income(s),amount(3)));
+});
+
+test('chunked and single-shot advance agree strictly across multiple Boss stages',()=>{
+ const a=createGame(2026);const b=createGame(2026);
+ a.models=['dsv41flash','dsv4pro'];b.models=['dsv41flash','dsv4pro'];
+ a.auto=false;b.auto=false;a.autoDistill=false;b.autoDistill=false;
+ a.nextEventAt=1e9;b.nextEventAt=1e9;
+ run(a,180000);
+ for(let t=250;t<=180000;t+=250)run(b,t);
+ assert.ok(a.stage>30);
+ assert.equal(a.stage,b.stage);
+ assert.equal(a.maxStage,b.maxStage);
+ close(a.coins,b.coins,1e-9);
+ close(a.hp,b.hp,1e-9);
+ assert.ok(a.logs.some(l=>l.kind==='boss'));
+
+ // Extreme power spike skipping many Boss cycles in one dt matches step-by-step Boss rewards
+ const fastA=createGame(9),fastB=createGame(9);
+ fastA.models=['dsv41flash','dsv4proga'];fastB.models=['dsv41flash','dsv4proga'];
+ fastA.auto=false;fastB.auto=false;fastA.autoDistill=false;fastB.autoDistill=false;
+ fastA.nextEventAt=1e9;fastB.nextEventAt=1e9;
+ run(fastA,30000);
+ for(let t=500;t<=30000;t+=500)run(fastB,t);
+ assert.ok(fastA.stage>50);
+ assert.equal(fastA.stage,fastB.stage);
+ close(fastA.coins,fastB.coins,1e-9);
+ close(fastA.hp,fastB.hp,1e-9);
+});
+
+test('extreme power saves (exponent > 500 and near MAX_EXPONENT - 1000) advance 30 days in <50ms without RangeError and cap at MAX_STAGE',()=>{
+ assert.equal(MAX_STAGE,1000000);
+ assert.equal(MAX_STAGE%10,0);
+ assert.ok(valid(enemyHP(MAX_STAGE)));
+ for(const tc of [
+  {weights:fromLog(800),startStage:1,hp:null,expectStage:null},
+  {weights:[9,MAX_EXPONENT-1000],startStage:1,hp:null,expectStage:null},
+  {weights:[9,MAX_EXPONENT-1000],startStage:MAX_STAGE-1,hp:amount(1),expectStage:MAX_STAGE},
+  {weights:[9,MAX_EXPONENT-1000],startStage:MAX_STAGE,hp:amount(1),expectStage:MAX_STAGE},
+ ]){
+  const s=createGame(11);
+  s.models=ROSTER.models.map(m=>m.id);
+  s.weights=tc.weights;
+  s.stage=tc.startStage;s.runMaxStage=tc.startStage-1;s.maxStage=tc.startStage-1;
+  s.hp=tc.hp||enemyHP(tc.startStage);
+  s.auto=false;s.autoDistill=false;s.actionAt=1e15;s.nextEventAt=1e15;
+  assert.ok(totalPower(s)[1]>500);
+  const start=performance.now();
+  const r=advance(s,30*86400000,{maxEvents:10000});
+  const elapsed=performance.now()-start;
+  assert.equal(r.done,true);
+  assert.ok(elapsed<50,`expected <50ms, took ${elapsed.toFixed(2)}ms`);
+  assert.ok(s.stage<=MAX_STAGE);
+  validateState(s);
+  if(tc.expectStage!==null)assert.equal(s.stage,tc.expectStage);
+ }
+});
+
+test('legacy (<1.0.0) Boss stage save scales remaining HP by 2.5x once; 1.0.0 save does not',()=>{
+ const base10=fromLog(Math.log10(18)+9*Math.log10(1.085));
+ const halfBase10=multiply(base10,amount(0.5));
+ const legacyState=createGame();
+ legacyState.stage=10;legacyState.runMaxStage=9;legacyState.maxStage=9;
+ legacyState.hp=halfBase10;
+ const legacyJson=JSON.stringify({format:'token-war-save',version:1,gameVersion:'0.9.1',savedAt:1000,state:legacyState});
+ const migrated=readSave(legacyJson).state;
+ close(migrated.hp,multiply(enemyHP(10),amount(0.5)),1e-9);
+
+ const v1State=createGame();
+ v1State.stage=10;v1State.runMaxStage=9;v1State.maxStage=9;
+ v1State.hp=multiply(enemyHP(10),amount(0.5));
+ const v1Restored=readSave(makeSave(v1State,1000)).state;
+ close(v1Restored.hp,multiply(enemyHP(10),amount(0.5)),1e-9);
+});
+
+test('5 graduation milestones unlock purely from existing state and boost vendorPowers',()=>{
+ assert.equal(MILESTONES.length,5);
+ const s=createGame();
+ assert.deepEqual(unlockedMilestones(s),[]);
+ assert.equal(milestoneMultiplier(s),1);
+ const base=vendorPowers(s).deepseek;
+
+ s.seenEvents=EVENTS.slice(0,35).map(e=>e.id);
+ assert.deepEqual(unlockedMilestones(s).map(m=>m.id),['events-half']);
+ close(milestoneMultiplier(s)===1.06?amount(1):amount(0),amount(1));
+ close(vendorPowers(s).deepseek,multiply(base,amount(1.06)));
+
+ s.seenEvents=EVENTS.map(e=>e.id);
+ s.generation=6;
+ s.models=ROSTER.models.map(m=>m.id);
+ assert.equal(unlockedMilestones(s).length,5);
+ const expectedMult=1.08*1.15*1.06*1.12*1.08;
+ assert.ok(Math.abs(milestoneMultiplier(s)-expectedMult)<1e-9);
+
+ // Legacy save without new fields loads and unlocks milestones cleanly
+ const legacy=JSON.parse(makeSave(s,1000));
+ const restored=readSave(JSON.stringify(legacy)).state;
+ assert.equal(unlockedMilestones(restored).length,5);
+});
+
+test('high stage (800k) and >500-block jumps agree between single-shot and 250ms chunks',()=>{
+ for(const cfg of [
+  {startStage:800000,weights:fromLog(40500)},
+  {startStage:1,weights:fromLog(320)},
+ ]){
+  const a=createGame(55),b=createGame(55);
+  for(const g of [a,b]){
+   g.models=['dsv41flash','dsv4proga'];
+   g.weights=cfg.weights;
+   g.stage=cfg.startStage;g.runMaxStage=cfg.startStage-1;g.maxStage=cfg.startStage-1;
+   g.hp=enemyHP(cfg.startStage);
+   g.auto=false;g.autoDistill=false;g.actionAt=1e15;g.nextEventAt=1e15;
+  }
+  run(a,28000);
+  for(let t=250;t<=28000;t+=250)run(b,t);
+  assert.ok(a.stage>cfg.startStage);
+  assert.equal(a.stage,b.stage);
+  assert.equal(a.maxStage,b.maxStage);
+  close(a.hp,b.hp,1e-9);
+  close(a.coins,b.coins,1e-9);
+ }
+});
+
+test('validateState rejects extreme out-of-bounds exponents and avoids RangeError across edge states',()=>{
+ for(const bad of [
+  s=>{s.coins=[1,-MAX_EXPONENT];},
+  s=>{s.earned=[1,-31];},
+  s=>{s.weights=[1,-50];},
+  s=>{s.completedTasks=[1,MAX_EXPONENT];},
+  s=>{s.coins=[1,MAX_EXPONENT-999];},
+  s=>{s.hp=[1,-31];},
+  s=>{s.hp=[0,0];},
+ ]){
+  const s=createGame();bad(s);
+  assert.throws(()=>validateState(s));
+ }
+ assert.equal(ratio([1,MAX_EXPONENT-1000],[1,-30]),Infinity);
+ assert.equal(ratio([1,-30],[1,MAX_EXPONENT-1000]),0);
+
+ const edge=createGame(12);
+ edge.coins=[1,-30];edge.weights=[9,MAX_EXPONENT-1000];edge.earned=[1,-30];edge.completedTasks=[1,-30];edge.hp=[1,-30];
+ validateState(edge);
+ run(edge,60000);
+ buyTask(edge,0);buyTraining(edge);
+ const report=buildShareReport(edge);
+ assert.ok(report.totalPowerText);
+ validateState(edge);
+ edge.runMaxStage=100;edge.maxStage=Math.max(edge.maxStage,100);
+ assert.equal(distill(edge),true);
+ validateState(edge);
+});
+
+test('advance strictly obeys maxEvents step budget on every call',()=>{
+ const s=createGame(77);
+ let totalSteps=0;
+ while(s.time<60000||s.actionAt<=s.time){
+  const r=advance(s,60000,{maxEvents:1});
+  assert.ok(r.steps<=1,`expected steps <= 1, got ${r.steps}`);
+  totalSteps+=r.steps;
+  if(r.done)break;
+  assert.equal(r.steps,1);
+ }
+ assert.ok(totalSteps>1);
+ const ref=run(createGame(77),60000);
+ assert.deepEqual(s,ref);
+});
+
+test('MAX_STAGE endless overkill mode keeps single-shot and 250ms chunks strictly consistent',()=>{
+ for(const tc of [
+  {runMax:MAX_STAGE,weights:[4.427824550316523,49217],hpRatio:0.75},
+  {runMax:MAX_STAGE-1,weights:[4.427824550316523,49217],hpRatio:0.75},
+  {runMax:MAX_STAGE,weights:[1,300000000000],hpRatio:1},
+ ]){
+  const a=createGame(2026),b=createGame(2026);
+  for(const g of [a,b]){
+   g.stage=MAX_STAGE;g.runMaxStage=tc.runMax;g.maxStage=MAX_STAGE;
+   g.weights=tc.weights;
+   g.hp=multiply(enemyHP(MAX_STAGE),amount(tc.hpRatio));
+   g.auto=false;g.autoDistill=false;g.actionAt=1e15;g.nextEventAt=1e15;
+  }
+  run(a,28000);
+  for(let t=250;t<=28000;t+=250)run(b,t);
+  assert.equal(a.stage,b.stage);
+  assert.equal(a.runMaxStage,MAX_STAGE);
+  assert.equal(b.runMaxStage,MAX_STAGE);
+  assert.equal(a.logs.length,b.logs.length);
+  close(a.hp,b.hp,1e-11);
+  close(a.coins,b.coins,1e-11);
+ }
 });

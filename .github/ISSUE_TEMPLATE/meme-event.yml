@@ -1,0 +1,54 @@
+name: "💡 投喂新梗 / 厂商事件"
+description: 提交 AI 圈热梗或厂商整活事件，采纳后将写入游戏图鉴并永久署名
+title: "[新梗投喂] "
+labels: ["meme-event"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢投喂新梗！只需填 3 个必填项即可；被采纳写入内置事件池后，游戏内图鉴卡片与要闻会标注 `梗源 @你的ID`。
+  - type: input
+    id: event-name
+    attributes:
+      label: "梗 / 事件名称"
+      description: 简短有力，建议 15 字以内（例：改一个空格击穿 Prompt 缓存）
+      placeholder: "例如：深度思考 8000 字只回一个「好」"
+    validations:
+      required: true
+  - type: dropdown
+    id: vendor
+    attributes:
+      label: "归属厂商"
+      description: 选择触发该事件的厂商，或全行业事件（all）
+      options:
+        - "all (全网 / 通用 AI 圈)"
+        - "deepseek (DeepSeek)"
+        - "chatgpt (OpenAI)"
+        - "claude (Anthropic)"
+        - "gemini (Google)"
+        - "qwen (Qwen)"
+        - "doubao (Doubao)"
+        - "glm (Zhipu)"
+        - "grok (xAI)"
+        - "kimi (Moonshot)"
+        - "minimax (MiniMax)"
+    validations:
+      required: true
+  - type: textarea
+    id: bubble-and-effect
+    attributes:
+      label: "一句话气泡台词 & 整活效果脑洞"
+      description: 战场气泡短句 + 简述事件背景与期望数值倾向（如算力↑/↓、收益↑/↓）
+      placeholder: |
+        气泡台词：Cache 全 Miss!
+        背景与效果：系统提示词多敲一个空格导致 KV Cache 失效，算力 ×0.8、收益 ×1.25。
+    validations:
+      required: true
+  - type: input
+    id: contributor
+    attributes:
+      label: "游戏内致谢署名 ID（可选）"
+      description: 如希望上榜署名，请填写你的 GitHub ID 或昵称；采纳后事件卡片会显示 `梗源 @ID`
+      placeholder: "例如：your-github-id"
+    validations:
+      required: false

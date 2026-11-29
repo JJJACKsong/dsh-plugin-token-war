@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "💬 功能建议 / Bug 反馈 / 交流"
+    url: https://github.com/JJJACKsong/dsh-plugin-token-war/issues
+    about: 如遇到显示异常、存档兼容问题或有新玩法建议，欢迎直接提交 Issue。

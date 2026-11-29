@@ -363,3 +363,52 @@
 .tw-app[data-size=narrow] .tw-drawer-tabs{gap:4px}
 .tw-app[data-size=narrow] .tw-drawer-tabs button{padding:0 7px;font-size:10px}
 .tw-app[data-size=narrow] .tw-drawer-body{padding:10px 12px 12px;gap:8px}
+
+/* 毕业里程碑条 */
+.tw-milestones{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;padding:5px 7px;border:1px solid var(--line);background:var(--surface)}
+.tw-milestones-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9.5px;color:var(--muted)}
+.tw-milestones-head b{color:var(--cyan);font-weight:700}
+.tw-milestone-grid{display:flex;flex-wrap:wrap;gap:3px}
+.tw-ms-chip{display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border:1px dashed var(--line);background:transparent;color:var(--muted);font-size:9px;line-height:1.35}
+.tw-ms-chip[data-done=true]{border-style:solid;border-color:#46E3D288;background:#132122;color:#D6FAF5}
+.tw-ms-chip[data-done=true] em{color:#E9C17A;font-weight:700}
+.tw-distill-body{gap:7px;padding:8px 2px 6px;overflow-y:auto;scrollbar-width:thin}
+.tw-gen{font-size:28px}
+.tw-kv-cell{padding:5px 8px}
+.tw-hint{line-height:1.4}
+.tw-app[data-h=short] .tw-distill-desc{display:none}
+.tw-app[data-size=narrow][data-h=short] .tw-milestones{display:none}
+.tw-distill-actions{flex-wrap:wrap}
+.tw-app[data-compact=true] .tw-metric-coins .tw-metric-value{font-size:21px}
+.tw-app[data-compact=true] .tw-status-actions button{height:26px;padding:0 6px;font-size:9.5px}
+
+/* 共创署名与投稿条 */
+.tw-contrib-banner{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 9px;border:1px solid #4D6BFE88;background:#141A29;font-size:10.5px;color:#DCE3FF}
+.tw-contrib-btn{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border:1px solid var(--edge);background:var(--primary);color:var(--on-primary);font-size:10px;font-weight:700;text-decoration:none;border-radius:2px;white-space:nowrap}
+.tw-contrib-btn:hover{background:var(--primary-2)}
+.tw-event-contrib{font-size:9px;color:#E9C17A;border:1px solid #E9C17A66;padding:0 5px;background:#1C1913;white-space:nowrap}
+.tw-help-text a{color:#8FA6FF;text-decoration:underline}
+
+/* 战报预览弹窗（固定深色高对比，不随宿主浅色主题翻转） */
+.tw-share-modal{z-index:45;padding:8px;background:rgba(8,10,14,0.84)}
+.tw-share-box{width:min(800px,96%);max-height:calc(100% - 16px);display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:#121518;color:#EEF2F7;border:2px solid #E9E3D6;box-shadow:8px 8px 0 #000;overflow-y:auto;overflow-x:hidden}
+.tw-share-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto}
+.tw-share-head h3{margin:2px 0 0;font-size:15px;font-weight:800;color:#F1EDE2}
+.tw-share-stage{width:100%;display:flex;justify-content:center;background:#0B0D12;border:1px solid #3A3D46;padding:4px;flex:0 0 auto}
+.tw-share-canvas{display:block;width:100%;max-width:760px;height:auto}
+.tw-app[data-h=short] .tw-share-box{gap:6px;padding:9px 12px}
+.tw-app[data-h=short] .tw-share-head h3{font-size:13.5px}
+.tw-app[data-h=short] .tw-share-canvas{width:auto;max-width:100%;max-height:270px;aspect-ratio:760/456;margin:0 auto}
+.tw-share-feedback{margin:0;padding:6px 10px;border-left:3px solid #46E3D2;background:#142126;color:#A5F0DF;font-size:11px;font-weight:600}
+.tw-share-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.tw-share-actions button{background:#17181D;color:#F1EDE2;border-color:#E9E3D6}
+.tw-share-actions button.primary{background:#4D6BFE;color:#0E0F12}
+.tw-share-foot{display:flex;align-items:center;justify-content:center;padding-top:4px;border-top:1px solid #2A2D36}
+.tw-share-link{color:#9FC9FF;font-size:11px;text-decoration:none}
+.tw-share-link:hover{text-decoration:underline;color:#DCE3FF}
+
+.tw-app[data-compact=true] .tw-status-actions{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:440px){
+  .tw-share-actions{justify-content:stretch}
+  .tw-share-actions button{flex:1 1 auto}
+}

@@ -950,6 +950,274 @@
       "incomeMultiplier": 1.22,
       "bubble": "429限流中…",
       "desc": "全平台集体弹出 Too Many Requests，离开 AI 补全后大家突然忘了数组怎么定义。"
+    },
+    {
+      "id": "all-subagent-fork",
+      "vendor": "all",
+      "name": "子 Agent 裂变：10 分钟烧穿月配额",
+      "durationMs": 40000,
+      "effects": [
+        "全员算力 ×1.45",
+        "任务产出 ×0.85"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 1.45,
+      "incomeMultiplier": 0.85,
+      "bubble": "又开8个子线程!",
+      "desc": "主会话刚派出去一个调研子代理，转眼自己又裂变出八个兄弟并发刷盘，推关飞快但额度账单起飞。"
+    },
+    {
+      "id": "claude-200k-cliff",
+      "vendor": "claude",
+      "name": "200K 计费悬崖：多塞一行翻倍扣费",
+      "durationMs": 35000,
+      "effects": [
+        "厂商算力 ×0.82",
+        "任务产出 ×1.22"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 0.82,
+      "incomeMultiplier": 1.22,
+      "bubble": "超200K翻倍啦!",
+      "desc": "上下文刚好卡在 200,001 Token，整段对话单价瞬间翻倍，看着账单心脏比显卡还先过载。"
+    },
+    {
+      "id": "all-cache-miss-space",
+      "vendor": "all",
+      "name": "改一个空格击穿 Prompt 缓存",
+      "durationMs": 30000,
+      "effects": [
+        "全员算力 ×0.80",
+        "任务产出 ×1.28"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 0.8,
+      "incomeMultiplier": 1.28,
+      "bubble": "Cache全Miss!",
+      "desc": "手贱在系统提示词开头多敲了一个空格，几十万字 KV Cache 当场全部失效重算，Token 消费瞬间拉满。"
+    },
+    {
+      "id": "openai-8k-two-words",
+      "vendor": "chatgpt",
+      "name": "深度思考 8000 Token 只回「好的」",
+      "durationMs": 35000,
+      "effects": [
+        "厂商算力 ×0.88",
+        "任务产出 ×1.26"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 0.88,
+      "incomeMultiplier": 1.26,
+      "bubble": "思考8k字→好的",
+      "desc": "推理链转了整整两分钟、内耗八千字哲学思辨，最后屏幕上只优雅地吐出两个字：「好的。」"
+    },
+    {
+      "id": "all-morning-429-fallback",
+      "vendor": "all",
+      "name": "早高峰 429 集体切备胎",
+      "durationMs": 40000,
+      "effects": [
+        "海外算力 ×0.82",
+        "国产算力 ×1.35",
+        "任务产出 ×1.18"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 1.0,
+      "incomeMultiplier": 1.18,
+      "vendorPower": {
+        "chatgpt": 0.82,
+        "claude": 0.82,
+        "gemini": 0.82,
+        "grok": 0.82,
+        "deepseek": 1.35,
+        "qwen": 1.35,
+        "doubao": 1.35,
+        "glm": 1.35,
+        "kimi": 1.35,
+        "minimax": 1.35
+      },
+      "bubble": "快切备胎模型!",
+      "desc": "工作日早十点海外网关集体亮红灯，开发者们默契打开路由配置，把主力全部切回国产生力军。"
+    },
+    {
+      "id": "all-accept-all",
+      "vendor": "all",
+      "name": "一行不看全点 Accept All",
+      "durationMs": 35000,
+      "effects": [
+        "全员算力 ×1.36",
+        "任务产出 ×1.16"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 1.36,
+      "incomeMultiplier": 1.16,
+      "bubble": "Diff?直接过!",
+      "desc": "改了 42 个文件 1900 行代码，人类连滚动条都没拖一下直接盲点 Accept All——只要测试没红就是胜利。"
+    },
+    {
+      "id": "all-synthetic-self-distill",
+      "vendor": "all",
+      "name": "左脚踩右脚：合成数据自蒸馏",
+      "durationMs": 45000,
+      "effects": [
+        "全员算力 ×1.26",
+        "任务产出 ×1.20"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 1.26,
+      "incomeMultiplier": 1.2,
+      "bubble": "左脚踩右脚升天",
+      "desc": "用昨天模型生成的数据训今天的新模型，全网热议会不会模型坍缩，但跑分曲线确实先飞起来了。"
+    },
+    {
+      "id": "all-tiny-ppt-font",
+      "vendor": "all",
+      "name": "深夜发布：PPT 字越小事越大",
+      "durationMs": 40000,
+      "effects": [
+        "全员算力 ×1.18",
+        "任务产出 ×1.28"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 1.18,
+      "incomeMultiplier": 1.28,
+      "bubble": "快看右下角小字!",
+      "desc": "柱状图看着遥遥领先，放大镜凑近一看底部脚注写着「仅含特定子集」，吃瓜群众连夜逐帧列算术。"
+    },
+    {
+      "id": "ds-cache-hit-penny",
+      "vendor": "deepseek",
+      "name": "缓存命中一分钱跑通全栈",
+      "durationMs": 50000,
+      "effects": [
+        "厂商算力 ×1.38",
+        "任务产出 ×1.20"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 1.38,
+      "incomeMultiplier": 1.2,
+      "bubble": "账单: ¥0.01",
+      "desc": "开着 Agent 肝了一整晚重构，早上起来看后台账单只扣了一分钱，直呼开源价格屠夫救我狗命。"
+    },
+    {
+      "id": "gemini-context-dump",
+      "vendor": "gemini",
+      "name": "把整个 Git 历史塞进上下文",
+      "durationMs": 45000,
+      "effects": [
+        "厂商算力 ×1.32",
+        "任务产出 ×1.15"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 1.32,
+      "incomeMultiplier": 1.15,
+      "bubble": "1M窗口随便塞!",
+      "desc": "懒得写检索和切片，直接把三年提交日志连带二进制清单全糊进输入框，大窗口就是任性。"
+    },
+    {
+      "id": "qwen-quant-q2",
+      "vendor": "qwen",
+      "name": "Q2 量化：显卡还在输出",
+      "durationMs": 35000,
+      "effects": [
+        "厂商算力 ×1.28",
+        "任务产出 ×0.92"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 1.28,
+      "incomeMultiplier": 0.92,
+      "bubble": "2-bit也能跑!",
+      "desc": "为了把超大权重塞进 8G 老笔记本硬压到 2-bit，虽然偶尔开始背圆周率，但本地推理速度飞起。"
+    },
+    {
+      "id": "glm-agent-loop",
+      "vendor": "glm",
+      "name": "Agent 自己跟自己开了一宿会",
+      "durationMs": 40000,
+      "effects": [
+        "厂商算力 ×0.85",
+        "任务产出 ×1.32"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 0.85,
+      "incomeMultiplier": 1.32,
+      "bubble": "互相LGTM中…",
+      "desc": "审阅 Agent 与施工 Agent 互相礼貌致谢了四百回合，代码一行没改，Token 流水刷出新高。"
+    },
+    {
+      "id": "kimi-pdf-stack",
+      "vendor": "kimi",
+      "name": "一口气丢进五十份财报 PDF",
+      "durationMs": 45000,
+      "effects": [
+        "厂商算力 ×1.36",
+        "任务产出 ×1.14"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 1.36,
+      "incomeMultiplier": 1.14,
+      "bubble": "50份PDF已吞!",
+      "desc": "投研党一拖一拽塞进整文件夹年报，Kimi 默默吞下百万字并在十秒后吐出带页码的纪要。"
+    },
+    {
+      "id": "doubao-voice-nag",
+      "vendor": "doubao",
+      "name": "语音连麦比老板还会催进度",
+      "durationMs": 35000,
+      "effects": [
+        "厂商算力 ×1.24",
+        "任务产出 ×1.18"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 1.24,
+      "incomeMultiplier": 1.18,
+      "bubble": "这行写完了吗?",
+      "desc": "开着实时语音当摸鱼搭子，结果它语气比产品经理还自然：「亲，刚才那个接口联调完啦？」"
+    },
+    {
+      "id": "grok-meme-war",
+      "vendor": "grok",
+      "name": "X 评论区对线顺手热修生产环境",
+      "durationMs": 35000,
+      "effects": [
+        "厂商算力 ×1.34",
+        "任务产出 ×1.10"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 1.34,
+      "incomeMultiplier": 1.1,
+      "bubble": "边对线边修Bug",
+      "desc": "在时间线和网友大战三百回合的间隙顺便定位了线上空指针，主打一个一心多用。"
+    },
+    {
+      "id": "minimax-bgm-loop",
+      "vendor": "minimax",
+      "name": "跑测试顺便循环播放自创 BGM",
+      "durationMs": 40000,
+      "effects": [
+        "厂商算力 ×1.26",
+        "任务产出 ×1.16"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 1.26,
+      "incomeMultiplier": 1.16,
+      "bubble": "测试配乐走起♪",
+      "desc": "给枯燥的回归测试配了一首蒸汽波主题曲，全队跟着鼓点敲键盘，推进节奏莫名变快。"
+    },
+    {
+      "id": "claude-compacting-loop",
+      "vendor": "claude",
+      "name": "Compaction 刚结束又触发 Compaction",
+      "durationMs": 30000,
+      "effects": [
+        "厂商算力 ×0.74",
+        "任务产出 ×1.22"
+      ],
+      "balanceStatus": "prototype",
+      "powerMultiplier": 0.74,
+      "incomeMultiplier": 1.22,
+      "bubble": "正在压缩上下文…",
+      "desc": "长会话刚压缩完摘要准备干活，读了两个大文件又弹窗开始下一轮压缩，主线原地踏步。"
     }
   ]
 }

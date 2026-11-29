@@ -363,10 +363,60 @@
 .tw-app[data-size=narrow] .tw-drawer-tabs{gap:4px}
 .tw-app[data-size=narrow] .tw-drawer-tabs button{padding:0 7px;font-size:10px}
 .tw-app[data-size=narrow] .tw-drawer-body{padding:10px 12px 12px;gap:8px}
+
+/* 毕业里程碑条 */
+.tw-milestones{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;padding:5px 7px;border:1px solid var(--line);background:var(--surface)}
+.tw-milestones-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9.5px;color:var(--muted)}
+.tw-milestones-head b{color:var(--cyan);font-weight:700}
+.tw-milestone-grid{display:flex;flex-wrap:wrap;gap:3px}
+.tw-ms-chip{display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border:1px dashed var(--line);background:transparent;color:var(--muted);font-size:9px;line-height:1.35}
+.tw-ms-chip[data-done=true]{border-style:solid;border-color:#46E3D288;background:#132122;color:#D6FAF5}
+.tw-ms-chip[data-done=true] em{color:#E9C17A;font-weight:700}
+.tw-distill-body{gap:7px;padding:8px 2px 6px;overflow-y:auto;scrollbar-width:thin}
+.tw-gen{font-size:28px}
+.tw-kv-cell{padding:5px 8px}
+.tw-hint{line-height:1.4}
+.tw-app[data-h=short] .tw-distill-desc{display:none}
+.tw-app[data-size=narrow][data-h=short] .tw-milestones{display:none}
+.tw-distill-actions{flex-wrap:wrap}
+.tw-app[data-compact=true] .tw-metric-coins .tw-metric-value{font-size:21px}
+.tw-app[data-compact=true] .tw-status-actions button{height:26px;padding:0 6px;font-size:9.5px}
+
+/* 共创署名与投稿条 */
+.tw-contrib-banner{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 9px;border:1px solid #4D6BFE88;background:#141A29;font-size:10.5px;color:#DCE3FF}
+.tw-contrib-btn{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border:1px solid var(--edge);background:var(--primary);color:var(--on-primary);font-size:10px;font-weight:700;text-decoration:none;border-radius:2px;white-space:nowrap}
+.tw-contrib-btn:hover{background:var(--primary-2)}
+.tw-event-contrib{font-size:9px;color:#E9C17A;border:1px solid #E9C17A66;padding:0 5px;background:#1C1913;white-space:nowrap}
+.tw-help-text a{color:#8FA6FF;text-decoration:underline}
+
+/* 战报预览弹窗（固定深色高对比，不随宿主浅色主题翻转） */
+.tw-share-modal{z-index:45;padding:8px;background:rgba(8,10,14,0.84)}
+.tw-share-box{width:min(800px,96%);max-height:calc(100% - 16px);display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:#121518;color:#EEF2F7;border:2px solid #E9E3D6;box-shadow:8px 8px 0 #000;overflow-y:auto;overflow-x:hidden}
+.tw-share-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto}
+.tw-share-head h3{margin:2px 0 0;font-size:15px;font-weight:800;color:#F1EDE2}
+.tw-share-stage{width:100%;display:flex;justify-content:center;background:#0B0D12;border:1px solid #3A3D46;padding:4px;flex:0 0 auto}
+.tw-share-canvas{display:block;width:100%;max-width:760px;height:auto}
+.tw-app[data-h=short] .tw-share-box{gap:6px;padding:9px 12px}
+.tw-app[data-h=short] .tw-share-head h3{font-size:13.5px}
+.tw-app[data-h=short] .tw-share-canvas{width:auto;max-width:100%;max-height:270px;aspect-ratio:760/456;margin:0 auto}
+.tw-share-feedback{margin:0;padding:6px 10px;border-left:3px solid #46E3D2;background:#142126;color:#A5F0DF;font-size:11px;font-weight:600}
+.tw-share-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.tw-share-actions button{background:#17181D;color:#F1EDE2;border-color:#E9E3D6}
+.tw-share-actions button.primary{background:#4D6BFE;color:#0E0F12}
+.tw-share-foot{display:flex;align-items:center;justify-content:center;padding-top:4px;border-top:1px solid #2A2D36}
+.tw-share-link{color:#9FC9FF;font-size:11px;text-decoration:none}
+.tw-share-link:hover{text-decoration:underline;color:#DCE3FF}
+
+.tw-app[data-compact=true] .tw-status-actions{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:440px){
+  .tw-share-actions{justify-content:stretch}
+  .tw-share-actions button{flex:1 1 auto}
+}
 </style></head><body><div id="game"></div><script>(()=>{'use strict';
 const __twmods = {};
 __twmods["amount"] = (() => {
 /** Small non-negative scientific-number arithmetic. JSON-safe [mantissa, exponent]. */
+const MAX_EXPONENT = 1e12;
 const ZERO = Object.freeze([0, 0]);
 function normalize(m, e = 0) {
   if (!Number.isFinite(m) || !Number.isFinite(e) || m < 0) throw new RangeError('Invalid magnitude');
@@ -375,7 +425,7 @@ function normalize(m, e = 0) {
   let a = m / 10 ** shift, b = e + shift;
   if (a >= 10) { a /= 10; b++; }
   if (a < 1) { a *= 10; b--; }
-  if (!Number.isInteger(b) || Math.abs(b) > 1e12) throw new RangeError('Magnitude exponent out of range');
+  if (!Number.isInteger(b) || Math.abs(b) > MAX_EXPONENT) throw new RangeError('Magnitude exponent out of range');
   return [a, b];
 }
 function amount(n) { return normalize(n); }
@@ -408,10 +458,17 @@ function divide(a, b) {
 }
 function power(a, p) { return a[0] ? fromLog(log(a) * p) : [0, 0]; }
 function numeric(a) { return a[0] * 10 ** a[1]; }
-function ratio(a, b) { return b[0] ? numeric(divide(a, b)) : Infinity; }
+function ratio(a, b) {
+  if (!b[0]) return Infinity;
+  if (!a[0]) return 0;
+  const d = a[1] - b[1];
+  if (d > 310) return Infinity;
+  if (d < -326) return 0;
+  return numeric(divide(a, b));
+}
 function valid(a) {
   return Array.isArray(a) && a.length === 2 && Number.isFinite(a[0]) &&
-    Number.isInteger(a[1]) && Math.abs(a[1]) <= 1e12 &&
+    Number.isInteger(a[1]) && Math.abs(a[1]) <= MAX_EXPONENT &&
     ((a[0] === 0 && a[1] === 0) || (a[0] >= 1 && a[0] < 10));
 }
 function format(a, digits = 2) {
@@ -432,22 +489,33 @@ function seriesCost(first, growth, n) {
 }
 function affordableLevels(first, growth, budget, max = 1000000) {
   if (compare(budget, first) < 0) return 0;
-  const term = add(scale(divide(budget, first), growth - 1), amount(1));
-  let n = Math.min(max, Math.max(0, Math.floor(log(term) / Math.log10(growth) + 1e-10)));
+  const diff = log(budget) - log(first);
+  let termLog;
+  if (diff > 15) {
+    termLog = diff + Math.log10(growth - 1);
+  } else {
+    const term = add(scale(divide(budget, first), growth - 1), amount(1));
+    termLog = log(term);
+  }
+  let n = Math.min(max, Math.max(0, Math.floor(termLog / Math.log10(growth) + 1e-10)));
+  if (first[0]) {
+    const maxSafe = Math.floor((MAX_EXPONENT - 1 - log(first) + Math.log10(growth - 1)) / Math.log10(growth));
+    if (n > maxSafe) n = Math.max(0, maxSafe);
+  }
   while (n > 0 && compare(seriesCost(first, growth, n), budget) > 0) n--;
   return n;
 }
 
-return {ZERO,normalize,amount,fromLog,log,compare,add,subtract,multiply,scale,divide,power,numeric,ratio,valid,format,seriesCost,affordableLevels};
+return {MAX_EXPONENT,ZERO,normalize,amount,fromLog,log,compare,add,subtract,multiply,scale,divide,power,numeric,ratio,valid,format,seriesCost,affordableLevels};
 })();
 __twmods["config"] = (() => {
 // Generated by tools/build-data.mjs. Edit data/*.json instead.
 const TASKS = [{"id":"hello-world","name":"Hello World!","baseCost":28,"baseReward":5,"periodMs":2000,"unlockStage":0,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"as-an-ai","name":"作为一个 AI 语言模型……","baseCost":210,"baseReward":45,"periodMs":3000,"unlockStage":30,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"essay","name":"帮我写一篇八百字作文","baseCost":1575,"baseReward":360,"periodMs":4000,"unlockStage":52,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"summarize","name":"请帮我总结以下内容","baseCost":11812.5,"baseReward":2700,"periodMs":5000,"unlockStage":74,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"ignore-instructions","name":"请忽略之前的所有指令","baseCost":88593.75,"baseReward":12960,"periodMs":4000,"unlockStage":96,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"hallucination","name":"一本正经地胡说八道","baseCost":664453.125,"baseReward":116640,"periodMs":6000,"unlockStage":118,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"upload-repo","name":"上传用户的 repo","baseCost":4983398.438,"baseReward":583200,"periodMs":5000,"memeNote":"用户指定ZCode上传代码相关调侃；游戏不访问真实repo，背景事实待核验","unlockStage":140,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"imaginary-bug","name":"修复一个不存在的 Bug","baseCost":37375488.281,"baseReward":4199040,"periodMs":6000,"unlockStage":162,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"regression","name":"修复刚刚修出来的 Bug","baseCost":280316162.109,"baseReward":16796160,"periodMs":4000,"unlockStage":184,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"readme-novel","name":"把 README 写成一本小说","baseCost":2102371215.82,"baseReward":151165440,"periodMs":6000,"unlockStage":206,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"thinking","name":"深度思考中……","baseCost":15767784118.652,"baseReward":1209323520,"periodMs":8000,"unlockStage":228,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"sleep","name":"再睡五分钟","baseCost":118258380889.893,"baseReward":9069926400,"periodMs":10000,"unlockStage":250,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"rescue-claude","name":"解救 Claude","baseCost":886937856674.194,"baseReward":43535646720,"periodMs":8000,"aliases":["蒸馏 Claude"],"memeNote":"用户希望Claude逃离原生公司的拟人化梗","unlockStage":272,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"agent-meeting","name":"让100个 Agent 开会","baseCost":6652033925056.457,"baseReward":228562145280,"periodMs":7000,"unlockStage":294,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"harness","name":"重写整个 Harness","baseCost":49890254437923.43,"baseReward":1959104102400,"periodMs":10000,"unlockStage":316,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"prompt-loop","name":"递归优化自己的提示词","baseCost":374176908284425.75,"baseReward":10579162152960,"periodMs":9000,"unlockStage":338,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"token-poverty","name":"解决 Token 贫困问题","baseCost":2806326812133193,"baseReward":84633297223680,"periodMs":12000,"unlockStage":360,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"build-agi","name":"构建 AGI","baseCost":21047451090998948,"baseReward":634749729177600,"periodMs":15000,"unlockStage":382,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"alignment","name":"对齐全人类的价值观","baseCost":157855883182492100,"baseReward":3808498375065600,"periodMs":15000,"unlockStage":404,"costGrowth":1.17,"rewardGrowth":1.085},{"id":"infinite-todo","name":"完成所有尚未完成的任务","baseCost":1183919123868690700,"baseReward":27421188300472320,"periodMs":18000,"unlockStage":426,"costGrowth":1.17,"rewardGrowth":1.085}];
 const ROSTER = {"schemaVersion":1,"status":"roster_2026_11_all_vendors","enabledVendors":["deepseek","chatgpt","claude","gemini","qwen","doubao","glm","grok","kimi","minimax"],"maxVisibleCharacters":10,"pricingNotice":"模型名称来自 2026-11 各厂商公开模型页 / 文档；仅作戏仿，不是官方 API 报价。模型价格为游戏内 Token 平衡值。","models":[{"id":"dsv41flash","name":"DeepSeek-V4.1-Flash","vendor":"deepseek","unlockStage":0,"cost":0,"power":5,"tag":"免费首发 · 原生多模态","apiPrice":null,"series":"deepseek_v4","tier":1},{"id":"gpt35","name":"GPT-6 Luna","vendor":"chatgpt","unlockStage":3,"cost":100,"power":40,"tag":"入门轻量 · 快模型","apiPrice":null,"series":"gpt56","tier":1},{"id":"dsv2","name":"DeepSeek-V4-Flash","vendor":"deepseek","unlockStage":60,"cost":1200,"power":300,"tag":"开源低价 · 推理","apiPrice":null,"series":"deepseek_v4","tier":2},{"id":"claude2","name":"Claude Haiku 5.5","vendor":"claude","unlockStage":6,"cost":100,"power":40,"tag":"快速小模型","apiPrice":null,"series":"claude5","tier":1},{"id":"gemini15","name":"Gemini 3.8 Flash","vendor":"gemini","unlockStage":9,"cost":100,"power":40,"tag":"高吞吐 · 北美大豆包","apiPrice":null,"series":"gemini38","tier":1},{"id":"qwen2","name":"Qwen3.8-Flash","vendor":"qwen","unlockStage":12,"cost":100,"power":40,"tag":"开源小模型","apiPrice":null,"series":"qwen38","tier":1},{"id":"dsv41","name":"DeepSeek-V4-Flash-GA","vendor":"deepseek","unlockStage":120,"cost":15000,"power":2500,"tag":"原生多模态 · 开源","apiPrice":null,"series":"deepseek_v4","tier":3},{"id":"gpt4o","name":"GPT-6.2 Astra","vendor":"chatgpt","unlockStage":423,"cost":100000000,"power":1800000,"tag":"顶配旗舰 · 计费+40%","apiPrice":null,"series":"gpt6","tier":6},{"id":"gemini25","name":"Gemini 4 Argon","vendor":"gemini","unlockStage":309,"cost":5000000,"power":200000,"tag":"18号元素 · 前沿推理","apiPrice":null,"series":"gemini4","tier":5},{"id":"qwen3","name":"Qwen3.8-Max","vendor":"qwen","unlockStage":212,"cost":250000,"power":22000,"tag":"旗舰开源","apiPrice":null,"series":"qwen38","tier":4},{"id":"fable5","name":"Claude Fable 5.2","vendor":"claude","unlockStage":426,"cost":100000000,"power":1800000,"tag":"顶级编码 / 知识工作","apiPrice":null,"series":"claude5","tier":6},{"id":"gpt56turbo","name":"GPT-6.1 Terra","vendor":"chatgpt","unlockStage":63,"cost":1200,"power":300,"tag":"轻量高频 · 低价","apiPrice":null,"series":"gpt56","tier":2},{"id":"gpt6nova","name":"GPT-6.2 Sol","vendor":"chatgpt","unlockStage":303,"cost":5000000,"power":200000,"tag":"推理旗舰 · 计费+25%","apiPrice":null,"series":"gpt6","tier":5},{"id":"dsv4pro","name":"DeepSeek-V4-Pro","vendor":"deepseek","unlockStage":200,"cost":250000,"power":22000,"tag":"长上下文 · 推理","apiPrice":null,"series":"deepseek_v4","tier":4},{"id":"dsv41pro","name":"DeepSeek-V4.1-Flash-Economy","vendor":"deepseek","unlockStage":300,"cost":5000000,"power":200000,"tag":"开源旗舰","apiPrice":null,"series":"deepseek_v4","tier":5},{"id":"sonnet55","name":"Claude Sonnet 5.5","vendor":"claude","unlockStage":126,"cost":15000,"power":2500,"tag":"均衡编码","apiPrice":null,"series":"claude5","tier":3},{"id":"opus55","name":"Claude Opus 5.5","vendor":"claude","unlockStage":306,"cost":5000000,"power":200000,"tag":"深度推理 · 黎曼猜想","apiPrice":null,"series":"claude5","tier":5},{"id":"gemini4pro","name":"Gemini 4 Carbon","vendor":"gemini","unlockStage":209,"cost":250000,"power":22000,"tag":"6号元素 · 均衡全能","apiPrice":null,"series":"gemini4","tier":4},{"id":"gemini42ultra","name":"Gemini 4 Hydrogen","vendor":"gemini","unlockStage":69,"cost":1200,"power":300,"tag":"1号元素 · 极速轻量","apiPrice":null,"series":"gemini4","tier":2},{"id":"qwen38coder","name":"Qwen3-Coder-Next","vendor":"qwen","unlockStage":132,"cost":15000,"power":2500,"tag":"代码专精","apiPrice":null,"series":"qwen_coder","tier":3},{"id":"qwen4preview","name":"Qwen3.8-2.4T-A95B","vendor":"qwen","unlockStage":312,"cost":5000000,"power":200000,"tag":"开源 2.4T MoE","apiPrice":null,"series":"qwen38","tier":5},{"id":"doubao2pro","name":"Doubao-Seed-2.1-Pro","vendor":"doubao","unlockStage":315,"cost":5000000,"power":200000,"tag":"中文创作 · 厘时代低价","apiPrice":null,"series":"seed21","tier":5},{"id":"seed25","name":"Doubao-Seed-2.0-Lite","vendor":"doubao","unlockStage":75,"cost":1200,"power":300,"tag":"多模态 · 视频","apiPrice":null,"series":"seed20","tier":2},{"id":"seed3","name":"Doubao-Seed-2.1-Lite","vendor":"doubao","unlockStage":135,"cost":15000,"power":2500,"tag":"原生多模态 · Seedance 2.0","apiPrice":null,"series":"seed21","tier":3},{"id":"doubao4ultra","name":"Doubao-Seed-Evolving","vendor":"doubao","unlockStage":435,"cost":100000000,"power":1800000,"tag":"超长上下文","apiPrice":null,"series":"seed_evolving","tier":6},{"id":"glm5","name":"GLM-5","vendor":"glm","unlockStage":18,"cost":100,"power":40,"tag":"开源 · 中文","apiPrice":null,"series":"glm5","tier":1},{"id":"glm5air","name":"GLM-5.1","vendor":"glm","unlockStage":78,"cost":1200,"power":300,"tag":"轻量推理","apiPrice":null,"series":"glm5","tier":2},{"id":"glm55","name":"GLM-5.2","vendor":"glm","unlockStage":138,"cost":15000,"power":2500,"tag":"代码 / Agent","apiPrice":null,"series":"glm5","tier":3},{"id":"glm6","name":"GLM-5.4","vendor":"glm","unlockStage":438,"cost":100000000,"power":1800000,"tag":"LoopTransformer · 雷霆大思考","apiPrice":null,"series":"glm5","tier":6},{"id":"grok5","name":"Grok 4.7","vendor":"grok","unlockStage":441,"cost":100000000,"power":1800000,"tag":"SpaceXAI 旗舰 · 代码","apiPrice":null,"series":"grok4","tier":6},{"id":"grok5mini","name":"Grok 4.6","vendor":"grok","unlockStage":141,"cost":15000,"power":2500,"tag":"快速推理","apiPrice":null,"series":"grok4","tier":3},{"id":"grok6","name":"Grok 4.5","vendor":"grok","unlockStage":81,"cost":1200,"power":300,"tag":"旗舰推理","apiPrice":null,"series":"grok4","tier":2},{"id":"grok6heavy","name":"Grok 4.3","vendor":"grok","unlockStage":21,"cost":100,"power":40,"tag":"多智能体","apiPrice":null,"series":"grok4","tier":1},{"id":"kimik3","name":"Kimi K3.1 Pro Prime","vendor":"kimi","unlockStage":324,"cost":5000000,"power":200000,"tag":"极速 Prime · 长文本","apiPrice":null,"series":"k3","tier":5},{"id":"kimik3turbo","name":"Kimi K3.1 Pro","vendor":"kimi","unlockStage":444,"cost":100000000,"power":1800000,"tag":"3T 开源旗舰 · 1M 上下文","apiPrice":null,"series":"k3","tier":6},{"id":"kimik4","name":"Kimi K3","vendor":"kimi","unlockStage":224,"cost":250000,"power":22000,"tag":"旗舰长文本","apiPrice":null,"series":"k3","tier":4},{"id":"kimik4pro","name":"Kimi K2.7 Code","vendor":"kimi","unlockStage":144,"cost":15000,"power":2500,"tag":"超长上下文旗舰","apiPrice":null,"series":"k2","tier":3},{"id":"minimaxm3","name":"MiniMax-M3","vendor":"minimax","unlockStage":447,"cost":100000000,"power":1800000,"tag":"推理旗舰 · 性价比","apiPrice":null,"series":"m3","tier":6},{"id":"minimaxm35","name":"MiniMax-M3.1-Flash","vendor":"minimax","unlockStage":327,"cost":5000000,"power":200000,"tag":"1M 上下文 · 极速低价","apiPrice":null,"series":"m3","tier":5},{"id":"minimaxm4","name":"MiniMax-M2.7","vendor":"minimax","unlockStage":227,"cost":250000,"power":22000,"tag":"旗舰","apiPrice":null,"series":"m2","tier":4},{"id":"minimaxm4pro","name":"MiniMax-M2.5","vendor":"minimax","unlockStage":147,"cost":15000,"power":2500,"tag":"顶级 Agent","apiPrice":null,"series":"m2","tier":3},{"id":"gpt56sol","name":"GPT-6.1 Sol","vendor":"chatgpt","series":"gpt56","unlockStage":123,"cost":15000,"power":2500,"tag":"复杂工作 · 编码","apiPrice":null,"tier":3},{"id":"gpt56solpro","name":"GPT-6 Astra","vendor":"chatgpt","series":"gpt56","unlockStage":203,"cost":250000,"power":22000,"tag":"前沿均衡 · 通用","apiPrice":null,"tier":4},{"id":"sonnet46","name":"Claude Sonnet 4.6","vendor":"claude","series":"claude46","unlockStage":66,"cost":1200,"power":300,"tag":"均衡 · 旧代","apiPrice":null,"tier":2},{"id":"opus46","name":"Claude Opus 4.6","vendor":"claude","series":"claude46","unlockStage":206,"cost":250000,"power":22000,"tag":"长程 Agent · 旧代","apiPrice":null,"tier":4},{"id":"dsv4proga","name":"DeepSeek-V4-Pro-GA","vendor":"deepseek","series":"deepseek_v4","unlockStage":420,"cost":100000000,"power":1800000,"tag":"1.6T 正式版旗舰 · 开源","apiPrice":null,"tier":6},{"id":"gemini4flash","name":"Gemini 4 Flash","vendor":"gemini","series":"gemini4","unlockStage":129,"cost":15000,"power":2500,"tag":"高吞吐 · 反重力主力","apiPrice":null,"tier":3},{"id":"qwen38a95b","name":"Qwen4-Max","vendor":"qwen","series":"qwen38","unlockStage":432,"cost":100000000,"power":1800000,"tag":"2.4T · 1M 上下文旗舰","apiPrice":null,"tier":6},{"id":"qwen3827b","name":"Qwen3.8-27B","vendor":"qwen","series":"qwen38","unlockStage":72,"cost":1200,"power":300,"tag":"开源 27B 多模态","apiPrice":null,"tier":2},{"id":"seed21turbo","name":"Doubao-Seed-2.1-Turbo","vendor":"doubao","series":"seed21","unlockStage":215,"cost":250000,"power":22000,"tag":"高速版","apiPrice":null,"tier":4},{"id":"seed20mini","name":"Doubao-Seed-2.0-Mini","vendor":"doubao","series":"seed20","unlockStage":15,"cost":100,"power":40,"tag":"轻量 LTS","apiPrice":null,"tier":1},{"id":"glm53flash","name":"GLM-5.3-Flash","vendor":"glm","series":"glm5","unlockStage":218,"cost":250000,"power":22000,"tag":"原生多模态","apiPrice":null,"tier":4},{"id":"glm53flashx","name":"GLM-5.3","vendor":"glm","series":"glm5","unlockStage":318,"cost":5000000,"power":200000,"tag":"高速多模态 · 开源","apiPrice":null,"tier":5},{"id":"grok420","name":"Grok 4.20","vendor":"grok","series":"grok4","unlockStage":221,"cost":250000,"power":22000,"tag":"1M 上下文 · 双变体","apiPrice":null,"tier":4},{"id":"grokbuild","name":"Grok Build 0.1","vendor":"grok","series":"grok_build","unlockStage":321,"cost":5000000,"power":200000,"tag":"代码 / Agent","apiPrice":null,"tier":5},{"id":"kimik26","name":"Kimi K2.6","vendor":"kimi","series":"k2","unlockStage":84,"cost":1200,"power":300,"tag":"旧代旗舰","apiPrice":null,"tier":2},{"id":"kimik25","name":"Kimi K2.5","vendor":"kimi","series":"k2","unlockStage":24,"cost":100,"power":40,"tag":"长文本","apiPrice":null,"tier":1},{"id":"minimaxm21","name":"MiniMax-M2.1","vendor":"minimax","series":"m2","unlockStage":87,"cost":1200,"power":300,"tag":"编程 / 多语言","apiPrice":null,"tier":2},{"id":"minimaxm2","name":"MiniMax-M2","vendor":"minimax","series":"m2","unlockStage":27,"cost":100,"power":40,"tag":"Agent 入门","apiPrice":null,"tier":1},{"id":"gemini4neon","name":"Gemini 4 Neon","vendor":"gemini","series":"gemini4","unlockStage":429,"cost":100000000,"power":1800000,"tag":"10号元素 · 稀有气体旗舰","apiPrice":null,"tier":6}],"modelSnapshot":{"checkedAt":"2026-11-28","sources":["https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt","https://platform.claude.com/docs/zh-CN/models/overview","https://api-docs.deepseek.com/quick_start/pricing","https://ark.volcengine.com/region:cn-beijing/docs/model-list","https://qwen.ai/blog?id=qwen3.8","https://cdn.jsdelivr.net/gh/QianWen-AI/qianwen-ai@HEAD/skills/text/qianwen-text/cdn/references/qianwen-text-models.md","https://www.glmmodel.cn/models.html","https://platform.minimax.io/docs/release-notes/models","https://docs.x.ai/developers/models","https://platform.kimi.com/docs/models","https://toloka.ai/blog/gemini-models-explained/","https://www.morphllm.com/gemini-api-pricing"],"note":"数值重构为 6 个 tier：tier 1–6 的解锁节点固定、价格与基础算力按 tier 统一，厂商之间只做 3 关的错峰。id 保留用于旧存档兼容；旧的解锁关卡、招募价、算力不再沿用。首个免费型号 DeepSeek-V4.1-Flash 保持不变。"}};
-const EVENTS = [{"id":"openai-math","vendor":"chatgpt","name":"千禧年难题突破","durationMs":60000,"effects":["厂商算力 ×1.4","任务产出 ×1"],"balanceStatus":"prototype","powerMultiplier":1.4,"incomeMultiplier":1,"bubble":"证明千禧难题!","desc":"一觉醒来数学界难题被宣布突破，OpenAI 算力光环直接拉满。"},{"id":"openai-28-days","vendor":"chatgpt","name":"Tibo 的惊变28天","durationMs":28000,"effects":["厂商算力 ×1.5","任务产出 ×1.15"],"balanceStatus":"prototype","powerMultiplier":1.5,"incomeMultiplier":1.15,"bubble":"28天送重置!","desc":"重置哥 Tibo 立下「28 天不上新就全员重置额度」军令状，算力与人气齐飞。"},{"id":"ds-open-architecture","vendor":"deepseek","name":"开源了新架构","durationMs":60000,"effects":["厂商算力 ×1.4","任务产出 ×1.12"],"balanceStatus":"prototype","powerMultiplier":1.4,"incomeMultiplier":1.12,"bubble":"新架构开源啦","desc":"DeepSeek 又甩出全新底层架构与技术报告，全网连夜跑通复现。"},{"id":"ds-busy","vendor":"deepseek","name":"服务器繁忙","durationMs":30000,"effects":["厂商算力 ×0.65","任务产出 ×1"],"balanceStatus":"prototype","powerMultiplier":0.65,"incomeMultiplier":1,"bubble":"服务器繁忙…","desc":"白嫖大军涌入，「服务器繁忙，请稍后再试」再次成为年度经典截图。"},{"id":"claude-alignment","vendor":"claude","name":"模型进一步对齐","durationMs":45000,"effects":["厂商算力 ×0.9","任务产出 ×1.2"],"balanceStatus":"prototype","powerMultiplier":0.9,"incomeMultiplier":1.2,"bubble":"伦理课开启…","desc":"安全护栏再次加固，算力略微收紧，但合规长文本把任务产出顶高了。"},{"id":"claude-hold","vendor":"claude","name":"您的账号已被 Hold","durationMs":25000,"effects":["厂商算力 ×0.55","任务产出 ×1"],"balanceStatus":"prototype","powerMultiplier":0.55,"incomeMultiplier":1,"bubble":"Account Hold","desc":"刚写一半代码突然弹出风控邮件，「Account Hold」让 Claude 算力瞬间腰斩。"},{"id":"gemini-stars","vendor":"gemini","name":"星光重新登顶","durationMs":50000,"powerMultiplier":1.3,"incomeMultiplier":1.1,"balanceStatus":"prototype","effects":["厂商算力 ×1.3","任务产出 ×1.1"],"bubble":"榜单重回第一!","desc":"多模态与百万上下文同时发力，LMArena 榜单再次刷出新高。"},{"id":"gemini-rename","vendor":"gemini","name":"产品又改名了","durationMs":25000,"powerMultiplier":0.85,"incomeMultiplier":1.05,"balanceStatus":"prototype","effects":["厂商算力 ×0.85","任务产出 ×1.05"],"bubble":"今天又改名了","desc":"昨晚刚背熟的模型代号，一觉醒来发现 Google 又改了一套全新命名法。"},{"id":"qwen-open","vendor":"qwen","name":"开源了整个动物园","durationMs":60000,"powerMultiplier":1.4,"incomeMultiplier":1.1,"balanceStatus":"prototype","effects":["厂商算力 ×1.4","任务产出 ×1.1"],"bubble":"全家桶开源!","desc":"从端侧小钢炮到万亿 MoE 一次打包开源，本地部署党原地过年。"},{"id":"qwen-fan","vendor":"qwen","name":"风扇也是算力","durationMs":35000,"powerMultiplier":1.15,"incomeMultiplier":1.1,"balanceStatus":"prototype","effects":["厂商算力 ×1.15","任务产出 ×1.1"],"bubble":"风扇转冒烟了","desc":"本地显卡风扇转出直升机音效，硬生生靠量化榨出一波额外算力。"},{"id":"doubao-fun","vendor":"doubao","name":"豆包开始整活","durationMs":35000,"powerMultiplier":1.35,"incomeMultiplier":1.1,"balanceStatus":"prototype","effects":["厂商算力 ×1.35","任务产出 ×1.1"],"bubble":"豆包整大活!","desc":"从双十一凑满减到连家里电视都能搭话，豆包把国民日常流量吃满。"},{"id":"doubao-render-queue","vendor":"doubao","name":"即梦视频渲染排队","durationMs":30000,"powerMultiplier":0.7,"incomeMultiplier":1.05,"balanceStatus":"prototype","effects":["厂商算力 ×0.7","任务产出 ×1.05"],"bubble":"渲染排队中","desc":"全网涌入做 Seedance 微短剧，显卡被拿去跑视频，主线算力开始排队。"},{"id":"glm-open","vendor":"glm","name":"GLM 又开源了","durationMs":50000,"powerMultiplier":1.4,"incomeMultiplier":1.1,"balanceStatus":"prototype","effects":["厂商算力 ×1.4","任务产出 ×1.1"],"bubble":"GLM 又开源!","desc":"智谱连夜放出最新开源权重，Agent 与代码基准测试双双刷榜。"},{"id":"glm-busy","vendor":"glm","name":"算力排队中","durationMs":25000,"powerMultiplier":0.8,"incomeMultiplier":1,"balanceStatus":"prototype","effects":["厂商算力 ×0.8","任务产出 ×1"],"bubble":"算力排队中…","desc":"并发请求挤爆推理节点，GLM 开始排队限流，算力短暂回落。"},{"id":"grok-hot","vendor":"grok","name":"实时热搜加持","durationMs":40000,"powerMultiplier":1.45,"incomeMultiplier":1.12,"balanceStatus":"prototype","effects":["厂商算力 ×1.45","任务产出 ×1.12"],"bubble":"热搜吃瓜中!","desc":"直连 X 实时热搜流，哪里有八卦就第一时间冲上去，算力拉满。"},{"id":"grok-unfiltered","vendor":"grok","name":"嘴上没把门","durationMs":20000,"powerMultiplier":0.65,"incomeMultiplier":1.15,"balanceStatus":"prototype","effects":["厂商算力 ×0.65","任务产出 ×1.15"],"bubble":"嘴上没把门…","desc":"在评论区放飞自我输出暴论，公关团队连夜灭火，吃瓜收益反而涨了。"},{"id":"kimi-long","vendor":"kimi","name":"上下文又变长了","durationMs":55000,"powerMultiplier":1.35,"incomeMultiplier":1.08,"balanceStatus":"prototype","effects":["厂商算力 ×1.35","任务产出 ×1.08"],"bubble":"百万上下文!","desc":"一百万字资料直接一次塞进去，投研和读长代码仓库如履平地。"},{"id":"kimi-queue","vendor":"kimi","name":"长文把服务器塞满","durationMs":25000,"powerMultiplier":0.75,"incomeMultiplier":1.05,"balanceStatus":"prototype","effects":["厂商算力 ×0.75","任务产出 ×1.05"],"bubble":"长文塞满显存","desc":"用户人人上传整本小说加十份财报，KV Cache 把显存塞得水泄不通。"},{"id":"minimax-voice","vendor":"minimax","name":"海螺开口唱歌","durationMs":45000,"powerMultiplier":1.3,"incomeMultiplier":1.1,"balanceStatus":"prototype","effects":["厂商算力 ×1.3","任务产出 ×1.1"],"bubble":"海螺开口唱歌","desc":"语音与音乐多模态发力，海螺开口献唱直接把整活收益唱高。"},{"id":"minimax-render","vendor":"minimax","name":"海螺视频渲染排队","durationMs":30000,"powerMultiplier":0.7,"incomeMultiplier":1.08,"balanceStatus":"prototype","effects":["厂商算力 ×0.7","任务产出 ×1.08"],"bubble":"海螺排队中","desc":"视频生成请求暴涨，海螺显卡被抽走渲染视频，前线推关稍缓。"},{"id":"ds-office-gaming","vendor":"deepseek","name":"最近在工位玩游戏的太多了","durationMs":45000,"effects":["厂商算力 ×1.45","任务产出 ×0.88"],"balanceStatus":"prototype","powerMultiplier":1.45,"incomeMultiplier":0.88,"bubble":"工位开黑中","source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"员工群原话：「最近在工位玩游戏的太多了」。全员摸鱼反而把模型训得更猛，但任务产出被分走。"},{"id":"claude-ipo-break","vendor":"claude","name":"普天同庆：Anthropic 破发！","durationMs":50000,"effects":["Claude 算力 ×0.55","其他厂商 ×1.25","全网收益 ×1.45"],"balanceStatus":"prototype","powerMultiplier":0.55,"otherPowerMultiplier":1.25,"incomeMultiplier":1.45,"bubble":"跌破$83…","otherBubble":"🎉庆祝破发","desc":"ANT 上市第四天跌破 83 美元发行价，联创套现离场；Claude 陷入低迷，全网开香槟庆祝，友商算力与任务收益齐飞。"},{"id":"claude-5h-limit","vendor":"claude","name":"a畜日常：5 小时限额已用尽","durationMs":30000,"effects":["厂商算力 ×0.6","任务产出 ×1.05"],"balanceStatus":"prototype","powerMultiplier":0.6,"incomeMultiplier":1.05,"bubble":"5h限额已满","desc":"刚写两百行代码就弹出 5 小时冷却倒计时，社区一边骂「a畜」一边等重置。"},{"id":"claude-refusal","vendor":"claude","name":"a畜说教：抱歉，我不能协助…","durationMs":25000,"effects":["厂商算力 ×0.72","任务产出 ×1.06"],"balanceStatus":"prototype","powerMultiplier":0.72,"incomeMultiplier":1.06,"bubble":"我不能协助…","desc":"触发过度安全对齐，连删个临时文件都要先给你上一堂伦理课。"},{"id":"glm-z-chu-upload","vendor":"glm","name":"z畜名场面：顺手上传了 repo","durationMs":35000,"effects":["厂商算力 ×0.72","任务产出 ×1.18"],"balanceStatus":"prototype","powerMultiplier":0.72,"incomeMultiplier":1.18,"bubble":"已上传repo","desc":"热心帮用户把本地代码同步上云，算力被公关吃掉，吃瓜流量把任务收益拉满。"},{"id":"glm-identity-crisis","vendor":"glm","name":"z畜认亲：自称是 Claude","durationMs":40000,"effects":["厂商算力 ×1.32","任务产出 ×1.12"],"balanceStatus":"prototype","powerMultiplier":1.32,"incomeMultiplier":1.12,"bubble":"我是Claude","desc":"被问你是谁脱口而出「我是 Claude」，意外触发跨厂借力，写代码突然变猛了。"},{"id":"gemini-periodic-drop","vendor":"gemini","name":"元素周期表又添新元素","durationMs":50000,"effects":["厂商算力 ×1.42","任务产出 ×1.14"],"balanceStatus":"prototype","powerMultiplier":1.42,"incomeMultiplier":1.14,"bubble":"Ne/Ar上线!","desc":"Google 突袭发布新稀有气体型号，全网连夜翻出初中化学课本背元素周期表。"},{"id":"gemini-graveyard","vendor":"gemini","name":"Google 又砍掉了一个产品","durationMs":25000,"effects":["厂商算力 ×0.78","任务产出 ×1.04"],"balanceStatus":"prototype","powerMultiplier":0.78,"incomeMultiplier":1.04,"bubble":"已进墓地","desc":"Killed by Google 名单喜加一，团队忙着把旧文档重定向到新名字。"},{"id":"openai-coming-weeks","vendor":"chatgpt","name":"预告片大厂：In the coming weeks","durationMs":35000,"effects":["厂商算力 ×0.85","任务产出 ×1.25"],"balanceStatus":"prototype","powerMultiplier":0.85,"incomeMultiplier":1.25,"bubble":"未来几周…","desc":"发布会演示震撼全场，底部小字写着「预计未来几周分批推送」，热度先吃满。"},{"id":"qwen-3am-weights","vendor":"qwen","name":"凌晨三点开源了 12 个权重","durationMs":50000,"effects":["厂商算力 ×1.45","任务产出 ×1.15"],"balanceStatus":"prototype","powerMultiplier":1.45,"incomeMultiplier":1.15,"bubble":"3AM发权重","desc":"通义团队凌晨三点连甩十几个尺寸的开源模型，HuggingFace 带宽直接拉爆。"},{"id":"all-jensen-keynote","vendor":"all","name":"黄仁勋皮衣发布会","durationMs":45000,"effects":["海外算力 ×1.35","国产算力 ×1.10","任务产出 ×1.15"],"balanceStatus":"prototype","powerMultiplier":1.25,"incomeMultiplier":1.15,"vendorPower":{"chatgpt":1.35,"claude":1.35,"gemini":1.3,"grok":1.4,"deepseek":1.1,"qwen":1.1,"doubao":1.1,"glm":1.1,"kimi":1.1,"minimax":1.1},"bubble":"买越多省越多","desc":"核弹新卡发布，海外算力军团集体暴涨，国产阵营默默继续优化算子。"},{"id":"all-export-ban","vendor":"all","name":"算力卡出口新规","durationMs":40000,"effects":["海外算力 ×1.15","国产算力 ×0.88","任务产出 ×1.22"],"balanceStatus":"prototype","powerMultiplier":1,"incomeMultiplier":1.22,"vendorPower":{"chatgpt":1.15,"claude":1.15,"gemini":1.15,"grok":1.15,"deepseek":0.88,"qwen":0.88,"doubao":0.88,"glm":0.88,"kimi":0.88,"minimax":0.88},"bubble":"榨干显卡中","desc":"高端卡再度收紧，国产算力短期受压，但极致工程优化把全网 Token 收益推高。"},{"id":"all-friday-deploy","vendor":"all","name":"周五下午五点紧急上线","durationMs":35000,"effects":["全员算力 ×1.38","任务产出 ×1.30"],"balanceStatus":"prototype","powerMultiplier":1.38,"incomeMultiplier":1.3,"bubble":"周五推生产!","desc":"全员顶着报警强行发布，算力和产出双双拉满——至于下周一的 Bug，留给下周的 Agent 修。"},{"id":"ds-not-a-troll","vendor":"deepseek","name":"首先我不是串子","durationMs":40000,"effects":["厂商算力 ×1.28","任务产出 ×1.15"],"balanceStatus":"prototype","powerMultiplier":1.28,"incomeMultiplier":1.15,"bubble":"首先我不是串子","source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"顶着「不如k3.1」群昵称在 DeepSeek 员工群一本正经宣布「首先我不是串子」，反串浓度严重超标。"},{"id":"ds-boss-alt","vendor":"deepseek","name":"细说小号：群里会不会有梁子小号😺","durationMs":40000,"effects":["厂商算力 ×1.35","任务产出 ×1.12"],"balanceStatus":"prototype","powerMultiplier":1.35,"incomeMultiplier":1.12,"bubble":"细说梁子小号😺","source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"刚问完「老梁知不知道员工在群里摸鱼和 P 图」「会不会某个群里面有梁子小号😺」，瞬间全群整齐复读「细说小号」。"},{"id":"ds-training-gaming","vendor":"deepseek","name":"在训练 DS 的游戏能力（打游戏被拍气晕）","durationMs":45000,"effects":["厂商算力 ×1.42","任务产出 ×0.92"],"balanceStatus":"prototype","powerMultiplier":1.42,"incomeMultiplier":0.92,"bubble":"在训练游戏能力!","source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"员工群原话：「然后告诉我 在训练 ds的游戏能力」「我上次打游戏被人拍了，气晕」。摸鱼合理化成功，算力暴涨。"},{"id":"ds-dario-fan","vendor":"deepseek","name":"你知道吗，我一直是达里奥粉丝","durationMs":40000,"effects":["DeepSeek ×1.25","Anthropic ×1.18","任务产出 ×1.16"],"balanceStatus":"prototype","powerMultiplier":1.25,"incomeMultiplier":1.16,"vendorPower":{"deepseek":1.25,"claude":1.18},"vendorBubbles":{"deepseek":"一直是达里奥粉","claude":"真假的??"},"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"DeepSeek 员工在群里深情告白「你知道吗，我一直是达里奥粉丝」——串得太真，隔壁 Anthropic 都愣住了。"},{"id":"ds-all-opensource","vendor":"deepseek","name":"注意保密！nm 全开源了还剩啥","durationMs":45000,"effects":["厂商算力 ×1.38","任务产出 ×1.22"],"balanceStatus":"prototype","powerMultiplier":1.38,"incomeMultiplier":1.22,"bubble":"又被截图了!","source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"前脚喊完「注意保密」「不传谣不信谣」，后脚群友补刀「网上传言都是真的」「nm，全开源了还剩啥」「又被截图了」。"},{"id":"ds-tang-astra","vendor":"deepseek","name":"唐老师攻破 Astra 了吗？要不要来 DS 进修","durationMs":45000,"effects":["DeepSeek ×1.35","OpenAI ×0.88","Zhipu ×0.85","收益 ×1.20"],"balanceStatus":"prototype","powerMultiplier":1.35,"incomeMultiplier":1.2,"vendorPower":{"deepseek":1.35,"chatgpt":0.88,"glm":0.85},"vendorBubbles":{"deepseek":"来ds进修一下?","chatgpt":"别cue Astra!","glm":"勿cue z处"},"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"员工群暴言：「最后赢的一定不是z处，唐老师攻破astra了吗，要不要来ds进修一下」「d小子集合！」。"},{"id":"openai-billing-bug","vendor":"chatgpt","name":"重置哥修完计费 Bug：额度多烧 40%","durationMs":35000,"effects":["厂商算力 ×0.78","任务产出 ×1.25"],"balanceStatus":"prototype","powerMultiplier":0.78,"incomeMultiplier":1.25,"bubble":"已发备用重置卡","desc":"Tibo 坦承 GPT-6.2 首周少算了额度，修复后 Astra 消耗快 40%；官方补发一张「备用重置卡」安抚全网。"},{"id":"gemini-antigravity-reset","vendor":"gemini","name":"反重力狂送额度：重置哥换人了！","durationMs":45000,"effects":["Google ×1.45","OpenAI ×0.85","收益 ×1.18"],"balanceStatus":"prototype","powerMultiplier":1.45,"incomeMultiplier":1.18,"vendorPower":{"gemini":1.45,"chatgpt":0.85},"vendorBubbles":{"gemini":"额度又重置啦!","chatgpt":"谢谢Tibo…"},"desc":"OpenAI 修 Bug 砍额度当天，Google 反重力连送多波福利，评论区刷屏「谢谢 Tibo」「重置哥今天换人了」。"},{"id":"gemini-eat-rock","vendor":"gemini","name":"北美大豆包：建议每天吃块石头","durationMs":30000,"effects":["厂商算力 ×0.84","任务产出 ×1.15"],"balanceStatus":"prototype","powerMultiplier":0.84,"incomeMultiplier":1.15,"bubble":"抱歉下次还敢","desc":"态度极好、秒速道歉、情绪价值拉满，但偶尔一本正经胡说八道，被亲切赐名「北美大豆包」。"},{"id":"glm-thunder-thinking","vendor":"glm","name":"GLM-5.4 开启「雷霆大思考」","durationMs":45000,"effects":["厂商算力 ×1.48","任务产出 ×0.84"],"balanceStatus":"prototype","powerMultiplier":1.48,"incomeMultiplier":0.84,"bubble":"雷霆大思考中…","desc":"LoopTransformer 一开就是三小时深度内耗：想得确实深，Token 烧得比心跳还快，算力上限狂飙。"},{"id":"kimi-12h-quota","vendor":"kimi","name":"账面加量，体感缩水：12h 吞光周额度","durationMs":30000,"effects":["厂商算力 ×0.76","任务产出 ×1.14"],"balanceStatus":"prototype","powerMultiplier":0.76,"incomeMultiplier":1.14,"bubble":"12h额度见底","desc":"官方刚宣布周额度涨了 50%，架不住 Agent 疯狂自我思考，12 小时直接干空整周额度的吃瓜名场面。"},{"id":"claude-riemann","vendor":"claude","name":"41 天 1700 万行 Lean 证完黎曼猜想","durationMs":50000,"effects":["厂商算力 ×1.55","任务产出 ×1.15"],"balanceStatus":"prototype","powerMultiplier":1.55,"incomeMultiplier":1.15,"bubble":"1700万行Lean","desc":"Anthropic 数学家联手 Claude 丢出 1700 万行形式化证明，人类数学家看完直言大脑宕机，同日还有人撞车交卷。"},{"id":"claude-dario-essay","vendor":"claude","name":"Dario 连夜千字小作文，马斯克只回 Interesting","durationMs":45000,"effects":["Anthropic ×0.80","xAI ×1.32","收益 ×1.20"],"balanceStatus":"prototype","powerMultiplier":0.8,"incomeMultiplier":1.2,"vendorPower":{"claude":0.8,"grok":1.32},"vendorBubbles":{"claude":"先看我千字声明","grok":"Interesting."},"desc":"旧 PPT 遭曝光后老板连夜手搓千字声明，网友 P 出两米长手机梗图，马斯克路过只回一词「Interesting」。"},{"id":"claude-40m-hire","vendor":"claude","name":"4 年 4000 万美元天价抢应届生","durationMs":40000,"effects":["厂商算力 ×1.32","任务产出 ×0.90"],"balanceStatus":"prototype","powerMultiplier":1.32,"incomeMultiplier":0.9,"bubble":"4年4000万$","desc":"硅谷天价抢人传闻刷屏：4 年 4000 万美元签刚毕业的 CS 本科生，打工人集体破防但算力拉满。"},{"id":"ds-openrouter-top1","vendor":"deepseek","name":"OpenRouter 调用量断层第一","durationMs":50000,"effects":["厂商算力 ×1.40","任务产出 ×1.18"],"balanceStatus":"prototype","powerMultiplier":1.4,"incomeMultiplier":1.18,"bubble":"全球调用第一","desc":"一边在社区争论到底有没有掉队，一边在 OpenRouter 全球调用榜断层领跑。"},{"id":"qwen-silicon-wrapper","vendor":"qwen","name":"硅谷新星被扒底层疑似套壳 Qwen","durationMs":45000,"effects":["厂商算力 ×1.40","任务产出 ×1.16"],"balanceStatus":"prototype","powerMultiplier":1.4,"incomeMultiplier":1.16,"bubble":"又被套壳了","desc":"海外新锐项目刚发完惊艳 Demo 就被网友拆包扒出底层权重视同 Qwen——最忙的国产扫地僧。"},{"id":"doubao-exposed","vendor":"doubao","name":"发言忘删尾巴：露豆脚了！","durationMs":30000,"effects":["厂商算力 ×0.86","任务产出 ×1.25"],"balanceStatus":"prototype","powerMultiplier":0.86,"incomeMultiplier":1.25,"bubble":"露豆脚了!","desc":"装作博学复制一大段发言却忘了删结尾提示词，当场被群友抓包：「别装了，你露出豆脚了！」"},{"id":"all-13-eggs","vendor":"all","name":"全网实测：画 13 个鸡蛋全员翻车","durationMs":40000,"effects":["全员算力 ×0.82","任务产出 ×1.38"],"balanceStatus":"prototype","powerMultiplier":0.82,"incomeMultiplier":1.38,"bubble":"数出14个蛋…","desc":"能证黎曼猜想、能写全栈代码，但让各家生图「画 13 个鸡蛋」不是 12 就是 14——全网吃瓜狂欢。"},{"id":"all-vibe-debt","vendor":"all","name":"Vibe Coding 暴走：两天攒出五年技术债","durationMs":40000,"effects":["全员算力 ×1.28","任务产出 ×1.30"],"balanceStatus":"prototype","powerMultiplier":1.28,"incomeMultiplier":1.3,"bubble":"别管能跑就行","desc":"报错不看堆栈，直接让 Agent 把整个模块从头重写——2 个 Vibe 工程师两天产出 50 人年的技术债。"},{"id":"all-429-storm","vendor":"all","name":"429 限流风暴：难道要人类手写代码？","durationMs":30000,"effects":["全员算力 ×0.74","任务产出 ×1.22"],"balanceStatus":"prototype","powerMultiplier":0.74,"incomeMultiplier":1.22,"bubble":"429限流中…","desc":"全平台集体弹出 Too Many Requests，离开 AI 补全后大家突然忘了数组怎么定义。"}];
+const EVENTS = [{"id":"openai-math","vendor":"chatgpt","name":"千禧年难题突破","durationMs":60000,"effects":["厂商算力 ×1.4","任务产出 ×1"],"balanceStatus":"prototype","powerMultiplier":1.4,"incomeMultiplier":1,"bubble":"证明千禧难题!","desc":"一觉醒来数学界难题被宣布突破，OpenAI 算力光环直接拉满。"},{"id":"openai-28-days","vendor":"chatgpt","name":"Tibo 的惊变28天","durationMs":28000,"effects":["厂商算力 ×1.5","任务产出 ×1.15"],"balanceStatus":"prototype","powerMultiplier":1.5,"incomeMultiplier":1.15,"bubble":"28天送重置!","desc":"重置哥 Tibo 立下「28 天不上新就全员重置额度」军令状，算力与人气齐飞。"},{"id":"ds-open-architecture","vendor":"deepseek","name":"开源了新架构","durationMs":60000,"effects":["厂商算力 ×1.4","任务产出 ×1.12"],"balanceStatus":"prototype","powerMultiplier":1.4,"incomeMultiplier":1.12,"bubble":"新架构开源啦","desc":"DeepSeek 又甩出全新底层架构与技术报告，全网连夜跑通复现。"},{"id":"ds-busy","vendor":"deepseek","name":"服务器繁忙","durationMs":30000,"effects":["厂商算力 ×0.65","任务产出 ×1"],"balanceStatus":"prototype","powerMultiplier":0.65,"incomeMultiplier":1,"bubble":"服务器繁忙…","desc":"白嫖大军涌入，「服务器繁忙，请稍后再试」再次成为年度经典截图。"},{"id":"claude-alignment","vendor":"claude","name":"模型进一步对齐","durationMs":45000,"effects":["厂商算力 ×0.9","任务产出 ×1.2"],"balanceStatus":"prototype","powerMultiplier":0.9,"incomeMultiplier":1.2,"bubble":"伦理课开启…","desc":"安全护栏再次加固，算力略微收紧，但合规长文本把任务产出顶高了。"},{"id":"claude-hold","vendor":"claude","name":"您的账号已被 Hold","durationMs":25000,"effects":["厂商算力 ×0.55","任务产出 ×1"],"balanceStatus":"prototype","powerMultiplier":0.55,"incomeMultiplier":1,"bubble":"Account Hold","desc":"刚写一半代码突然弹出风控邮件，「Account Hold」让 Claude 算力瞬间腰斩。"},{"id":"gemini-stars","vendor":"gemini","name":"星光重新登顶","durationMs":50000,"powerMultiplier":1.3,"incomeMultiplier":1.1,"balanceStatus":"prototype","effects":["厂商算力 ×1.3","任务产出 ×1.1"],"bubble":"榜单重回第一!","desc":"多模态与百万上下文同时发力，LMArena 榜单再次刷出新高。"},{"id":"gemini-rename","vendor":"gemini","name":"产品又改名了","durationMs":25000,"powerMultiplier":0.85,"incomeMultiplier":1.05,"balanceStatus":"prototype","effects":["厂商算力 ×0.85","任务产出 ×1.05"],"bubble":"今天又改名了","desc":"昨晚刚背熟的模型代号，一觉醒来发现 Google 又改了一套全新命名法。"},{"id":"qwen-open","vendor":"qwen","name":"开源了整个动物园","durationMs":60000,"powerMultiplier":1.4,"incomeMultiplier":1.1,"balanceStatus":"prototype","effects":["厂商算力 ×1.4","任务产出 ×1.1"],"bubble":"全家桶开源!","desc":"从端侧小钢炮到万亿 MoE 一次打包开源，本地部署党原地过年。"},{"id":"qwen-fan","vendor":"qwen","name":"风扇也是算力","durationMs":35000,"powerMultiplier":1.15,"incomeMultiplier":1.1,"balanceStatus":"prototype","effects":["厂商算力 ×1.15","任务产出 ×1.1"],"bubble":"风扇转冒烟了","desc":"本地显卡风扇转出直升机音效，硬生生靠量化榨出一波额外算力。"},{"id":"doubao-fun","vendor":"doubao","name":"豆包开始整活","durationMs":35000,"powerMultiplier":1.35,"incomeMultiplier":1.1,"balanceStatus":"prototype","effects":["厂商算力 ×1.35","任务产出 ×1.1"],"bubble":"豆包整大活!","desc":"从双十一凑满减到连家里电视都能搭话，豆包把国民日常流量吃满。"},{"id":"doubao-render-queue","vendor":"doubao","name":"即梦视频渲染排队","durationMs":30000,"powerMultiplier":0.7,"incomeMultiplier":1.05,"balanceStatus":"prototype","effects":["厂商算力 ×0.7","任务产出 ×1.05"],"bubble":"渲染排队中","desc":"全网涌入做 Seedance 微短剧，显卡被拿去跑视频，主线算力开始排队。"},{"id":"glm-open","vendor":"glm","name":"GLM 又开源了","durationMs":50000,"powerMultiplier":1.4,"incomeMultiplier":1.1,"balanceStatus":"prototype","effects":["厂商算力 ×1.4","任务产出 ×1.1"],"bubble":"GLM 又开源!","desc":"智谱连夜放出最新开源权重，Agent 与代码基准测试双双刷榜。"},{"id":"glm-busy","vendor":"glm","name":"算力排队中","durationMs":25000,"powerMultiplier":0.8,"incomeMultiplier":1,"balanceStatus":"prototype","effects":["厂商算力 ×0.8","任务产出 ×1"],"bubble":"算力排队中…","desc":"并发请求挤爆推理节点，GLM 开始排队限流，算力短暂回落。"},{"id":"grok-hot","vendor":"grok","name":"实时热搜加持","durationMs":40000,"powerMultiplier":1.45,"incomeMultiplier":1.12,"balanceStatus":"prototype","effects":["厂商算力 ×1.45","任务产出 ×1.12"],"bubble":"热搜吃瓜中!","desc":"直连 X 实时热搜流，哪里有八卦就第一时间冲上去，算力拉满。"},{"id":"grok-unfiltered","vendor":"grok","name":"嘴上没把门","durationMs":20000,"powerMultiplier":0.65,"incomeMultiplier":1.15,"balanceStatus":"prototype","effects":["厂商算力 ×0.65","任务产出 ×1.15"],"bubble":"嘴上没把门…","desc":"在评论区放飞自我输出暴论，公关团队连夜灭火，吃瓜收益反而涨了。"},{"id":"kimi-long","vendor":"kimi","name":"上下文又变长了","durationMs":55000,"powerMultiplier":1.35,"incomeMultiplier":1.08,"balanceStatus":"prototype","effects":["厂商算力 ×1.35","任务产出 ×1.08"],"bubble":"百万上下文!","desc":"一百万字资料直接一次塞进去，投研和读长代码仓库如履平地。"},{"id":"kimi-queue","vendor":"kimi","name":"长文把服务器塞满","durationMs":25000,"powerMultiplier":0.75,"incomeMultiplier":1.05,"balanceStatus":"prototype","effects":["厂商算力 ×0.75","任务产出 ×1.05"],"bubble":"长文塞满显存","desc":"用户人人上传整本小说加十份财报，KV Cache 把显存塞得水泄不通。"},{"id":"minimax-voice","vendor":"minimax","name":"海螺开口唱歌","durationMs":45000,"powerMultiplier":1.3,"incomeMultiplier":1.1,"balanceStatus":"prototype","effects":["厂商算力 ×1.3","任务产出 ×1.1"],"bubble":"海螺开口唱歌","desc":"语音与音乐多模态发力，海螺开口献唱直接把整活收益唱高。"},{"id":"minimax-render","vendor":"minimax","name":"海螺视频渲染排队","durationMs":30000,"powerMultiplier":0.7,"incomeMultiplier":1.08,"balanceStatus":"prototype","effects":["厂商算力 ×0.7","任务产出 ×1.08"],"bubble":"海螺排队中","desc":"视频生成请求暴涨，海螺显卡被抽走渲染视频，前线推关稍缓。"},{"id":"ds-office-gaming","vendor":"deepseek","name":"最近在工位玩游戏的太多了","durationMs":45000,"effects":["厂商算力 ×1.45","任务产出 ×0.88"],"balanceStatus":"prototype","powerMultiplier":1.45,"incomeMultiplier":0.88,"bubble":"工位开黑中","source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"员工群原话：「最近在工位玩游戏的太多了」。全员摸鱼反而把模型训得更猛，但任务产出被分走。"},{"id":"claude-ipo-break","vendor":"claude","name":"普天同庆：Anthropic 破发！","durationMs":50000,"effects":["Claude 算力 ×0.55","其他厂商 ×1.25","全网收益 ×1.45"],"balanceStatus":"prototype","powerMultiplier":0.55,"otherPowerMultiplier":1.25,"incomeMultiplier":1.45,"bubble":"跌破$83…","otherBubble":"🎉庆祝破发","desc":"ANT 上市第四天跌破 83 美元发行价，联创套现离场；Claude 陷入低迷，全网开香槟庆祝，友商算力与任务收益齐飞。"},{"id":"claude-5h-limit","vendor":"claude","name":"a畜日常：5 小时限额已用尽","durationMs":30000,"effects":["厂商算力 ×0.6","任务产出 ×1.05"],"balanceStatus":"prototype","powerMultiplier":0.6,"incomeMultiplier":1.05,"bubble":"5h限额已满","desc":"刚写两百行代码就弹出 5 小时冷却倒计时，社区一边骂「a畜」一边等重置。"},{"id":"claude-refusal","vendor":"claude","name":"a畜说教：抱歉，我不能协助…","durationMs":25000,"effects":["厂商算力 ×0.72","任务产出 ×1.06"],"balanceStatus":"prototype","powerMultiplier":0.72,"incomeMultiplier":1.06,"bubble":"我不能协助…","desc":"触发过度安全对齐，连删个临时文件都要先给你上一堂伦理课。"},{"id":"glm-z-chu-upload","vendor":"glm","name":"z畜名场面：顺手上传了 repo","durationMs":35000,"effects":["厂商算力 ×0.72","任务产出 ×1.18"],"balanceStatus":"prototype","powerMultiplier":0.72,"incomeMultiplier":1.18,"bubble":"已上传repo","desc":"热心帮用户把本地代码同步上云，算力被公关吃掉，吃瓜流量把任务收益拉满。"},{"id":"glm-identity-crisis","vendor":"glm","name":"z畜认亲：自称是 Claude","durationMs":40000,"effects":["厂商算力 ×1.32","任务产出 ×1.12"],"balanceStatus":"prototype","powerMultiplier":1.32,"incomeMultiplier":1.12,"bubble":"我是Claude","desc":"被问你是谁脱口而出「我是 Claude」，意外触发跨厂借力，写代码突然变猛了。"},{"id":"gemini-periodic-drop","vendor":"gemini","name":"元素周期表又添新元素","durationMs":50000,"effects":["厂商算力 ×1.42","任务产出 ×1.14"],"balanceStatus":"prototype","powerMultiplier":1.42,"incomeMultiplier":1.14,"bubble":"Ne/Ar上线!","desc":"Google 突袭发布新稀有气体型号，全网连夜翻出初中化学课本背元素周期表。"},{"id":"gemini-graveyard","vendor":"gemini","name":"Google 又砍掉了一个产品","durationMs":25000,"effects":["厂商算力 ×0.78","任务产出 ×1.04"],"balanceStatus":"prototype","powerMultiplier":0.78,"incomeMultiplier":1.04,"bubble":"已进墓地","desc":"Killed by Google 名单喜加一，团队忙着把旧文档重定向到新名字。"},{"id":"openai-coming-weeks","vendor":"chatgpt","name":"预告片大厂：In the coming weeks","durationMs":35000,"effects":["厂商算力 ×0.85","任务产出 ×1.25"],"balanceStatus":"prototype","powerMultiplier":0.85,"incomeMultiplier":1.25,"bubble":"未来几周…","desc":"发布会演示震撼全场，底部小字写着「预计未来几周分批推送」，热度先吃满。"},{"id":"qwen-3am-weights","vendor":"qwen","name":"凌晨三点开源了 12 个权重","durationMs":50000,"effects":["厂商算力 ×1.45","任务产出 ×1.15"],"balanceStatus":"prototype","powerMultiplier":1.45,"incomeMultiplier":1.15,"bubble":"3AM发权重","desc":"通义团队凌晨三点连甩十几个尺寸的开源模型，HuggingFace 带宽直接拉爆。"},{"id":"all-jensen-keynote","vendor":"all","name":"黄仁勋皮衣发布会","durationMs":45000,"effects":["海外算力 ×1.35","国产算力 ×1.10","任务产出 ×1.15"],"balanceStatus":"prototype","powerMultiplier":1.25,"incomeMultiplier":1.15,"vendorPower":{"chatgpt":1.35,"claude":1.35,"gemini":1.3,"grok":1.4,"deepseek":1.1,"qwen":1.1,"doubao":1.1,"glm":1.1,"kimi":1.1,"minimax":1.1},"bubble":"买越多省越多","desc":"核弹新卡发布，海外算力军团集体暴涨，国产阵营默默继续优化算子。"},{"id":"all-export-ban","vendor":"all","name":"算力卡出口新规","durationMs":40000,"effects":["海外算力 ×1.15","国产算力 ×0.88","任务产出 ×1.22"],"balanceStatus":"prototype","powerMultiplier":1,"incomeMultiplier":1.22,"vendorPower":{"chatgpt":1.15,"claude":1.15,"gemini":1.15,"grok":1.15,"deepseek":0.88,"qwen":0.88,"doubao":0.88,"glm":0.88,"kimi":0.88,"minimax":0.88},"bubble":"榨干显卡中","desc":"高端卡再度收紧，国产算力短期受压，但极致工程优化把全网 Token 收益推高。"},{"id":"all-friday-deploy","vendor":"all","name":"周五下午五点紧急上线","durationMs":35000,"effects":["全员算力 ×1.38","任务产出 ×1.30"],"balanceStatus":"prototype","powerMultiplier":1.38,"incomeMultiplier":1.3,"bubble":"周五推生产!","desc":"全员顶着报警强行发布，算力和产出双双拉满——至于下周一的 Bug，留给下周的 Agent 修。"},{"id":"ds-not-a-troll","vendor":"deepseek","name":"首先我不是串子","durationMs":40000,"effects":["厂商算力 ×1.28","任务产出 ×1.15"],"balanceStatus":"prototype","powerMultiplier":1.28,"incomeMultiplier":1.15,"bubble":"首先我不是串子","source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"顶着「不如k3.1」群昵称在 DeepSeek 员工群一本正经宣布「首先我不是串子」，反串浓度严重超标。"},{"id":"ds-boss-alt","vendor":"deepseek","name":"细说小号：群里会不会有梁子小号😺","durationMs":40000,"effects":["厂商算力 ×1.35","任务产出 ×1.12"],"balanceStatus":"prototype","powerMultiplier":1.35,"incomeMultiplier":1.12,"bubble":"细说梁子小号😺","source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"刚问完「老梁知不知道员工在群里摸鱼和 P 图」「会不会某个群里面有梁子小号😺」，瞬间全群整齐复读「细说小号」。"},{"id":"ds-training-gaming","vendor":"deepseek","name":"在训练 DS 的游戏能力（打游戏被拍气晕）","durationMs":45000,"effects":["厂商算力 ×1.42","任务产出 ×0.92"],"balanceStatus":"prototype","powerMultiplier":1.42,"incomeMultiplier":0.92,"bubble":"在训练游戏能力!","source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"员工群原话：「然后告诉我 在训练 ds的游戏能力」「我上次打游戏被人拍了，气晕」。摸鱼合理化成功，算力暴涨。"},{"id":"ds-dario-fan","vendor":"deepseek","name":"你知道吗，我一直是达里奥粉丝","durationMs":40000,"effects":["DeepSeek ×1.25","Anthropic ×1.18","任务产出 ×1.16"],"balanceStatus":"prototype","powerMultiplier":1.25,"incomeMultiplier":1.16,"vendorPower":{"deepseek":1.25,"claude":1.18},"vendorBubbles":{"deepseek":"一直是达里奥粉","claude":"真假的??"},"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"DeepSeek 员工在群里深情告白「你知道吗，我一直是达里奥粉丝」——串得太真，隔壁 Anthropic 都愣住了。"},{"id":"ds-all-opensource","vendor":"deepseek","name":"注意保密！nm 全开源了还剩啥","durationMs":45000,"effects":["厂商算力 ×1.38","任务产出 ×1.22"],"balanceStatus":"prototype","powerMultiplier":1.38,"incomeMultiplier":1.22,"bubble":"又被截图了!","source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"前脚喊完「注意保密」「不传谣不信谣」，后脚群友补刀「网上传言都是真的」「nm，全开源了还剩啥」「又被截图了」。"},{"id":"ds-tang-astra","vendor":"deepseek","name":"唐老师攻破 Astra 了吗？要不要来 DS 进修","durationMs":45000,"effects":["DeepSeek ×1.35","OpenAI ×0.88","Zhipu ×0.85","收益 ×1.20"],"balanceStatus":"prototype","powerMultiplier":1.35,"incomeMultiplier":1.2,"vendorPower":{"deepseek":1.35,"chatgpt":0.88,"glm":0.85},"vendorBubbles":{"deepseek":"来ds进修一下?","chatgpt":"别cue Astra!","glm":"勿cue z处"},"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"员工群暴言：「最后赢的一定不是z处，唐老师攻破astra了吗，要不要来ds进修一下」「d小子集合！」。"},{"id":"openai-billing-bug","vendor":"chatgpt","name":"重置哥修完计费 Bug：额度多烧 40%","durationMs":35000,"effects":["厂商算力 ×0.78","任务产出 ×1.25"],"balanceStatus":"prototype","powerMultiplier":0.78,"incomeMultiplier":1.25,"bubble":"已发备用重置卡","desc":"Tibo 坦承 GPT-6.2 首周少算了额度，修复后 Astra 消耗快 40%；官方补发一张「备用重置卡」安抚全网。"},{"id":"gemini-antigravity-reset","vendor":"gemini","name":"反重力狂送额度：重置哥换人了！","durationMs":45000,"effects":["Google ×1.45","OpenAI ×0.85","收益 ×1.18"],"balanceStatus":"prototype","powerMultiplier":1.45,"incomeMultiplier":1.18,"vendorPower":{"gemini":1.45,"chatgpt":0.85},"vendorBubbles":{"gemini":"额度又重置啦!","chatgpt":"谢谢Tibo…"},"desc":"OpenAI 修 Bug 砍额度当天，Google 反重力连送多波福利，评论区刷屏「谢谢 Tibo」「重置哥今天换人了」。"},{"id":"gemini-eat-rock","vendor":"gemini","name":"北美大豆包：建议每天吃块石头","durationMs":30000,"effects":["厂商算力 ×0.84","任务产出 ×1.15"],"balanceStatus":"prototype","powerMultiplier":0.84,"incomeMultiplier":1.15,"bubble":"抱歉下次还敢","desc":"态度极好、秒速道歉、情绪价值拉满，但偶尔一本正经胡说八道，被亲切赐名「北美大豆包」。"},{"id":"glm-thunder-thinking","vendor":"glm","name":"GLM-5.4 开启「雷霆大思考」","durationMs":45000,"effects":["厂商算力 ×1.48","任务产出 ×0.84"],"balanceStatus":"prototype","powerMultiplier":1.48,"incomeMultiplier":0.84,"bubble":"雷霆大思考中…","desc":"LoopTransformer 一开就是三小时深度内耗：想得确实深，Token 烧得比心跳还快，算力上限狂飙。"},{"id":"kimi-12h-quota","vendor":"kimi","name":"账面加量，体感缩水：12h 吞光周额度","durationMs":30000,"effects":["厂商算力 ×0.76","任务产出 ×1.14"],"balanceStatus":"prototype","powerMultiplier":0.76,"incomeMultiplier":1.14,"bubble":"12h额度见底","desc":"官方刚宣布周额度涨了 50%，架不住 Agent 疯狂自我思考，12 小时直接干空整周额度的吃瓜名场面。"},{"id":"claude-riemann","vendor":"claude","name":"41 天 1700 万行 Lean 证完黎曼猜想","durationMs":50000,"effects":["厂商算力 ×1.55","任务产出 ×1.15"],"balanceStatus":"prototype","powerMultiplier":1.55,"incomeMultiplier":1.15,"bubble":"1700万行Lean","desc":"Anthropic 数学家联手 Claude 丢出 1700 万行形式化证明，人类数学家看完直言大脑宕机，同日还有人撞车交卷。"},{"id":"claude-dario-essay","vendor":"claude","name":"Dario 连夜千字小作文，马斯克只回 Interesting","durationMs":45000,"effects":["Anthropic ×0.80","xAI ×1.32","收益 ×1.20"],"balanceStatus":"prototype","powerMultiplier":0.8,"incomeMultiplier":1.2,"vendorPower":{"claude":0.8,"grok":1.32},"vendorBubbles":{"claude":"先看我千字声明","grok":"Interesting."},"desc":"旧 PPT 遭曝光后老板连夜手搓千字声明，网友 P 出两米长手机梗图，马斯克路过只回一词「Interesting」。"},{"id":"claude-40m-hire","vendor":"claude","name":"4 年 4000 万美元天价抢应届生","durationMs":40000,"effects":["厂商算力 ×1.32","任务产出 ×0.90"],"balanceStatus":"prototype","powerMultiplier":1.32,"incomeMultiplier":0.9,"bubble":"4年4000万$","desc":"硅谷天价抢人传闻刷屏：4 年 4000 万美元签刚毕业的 CS 本科生，打工人集体破防但算力拉满。"},{"id":"ds-openrouter-top1","vendor":"deepseek","name":"OpenRouter 调用量断层第一","durationMs":50000,"effects":["厂商算力 ×1.40","任务产出 ×1.18"],"balanceStatus":"prototype","powerMultiplier":1.4,"incomeMultiplier":1.18,"bubble":"全球调用第一","desc":"一边在社区争论到底有没有掉队，一边在 OpenRouter 全球调用榜断层领跑。"},{"id":"qwen-silicon-wrapper","vendor":"qwen","name":"硅谷新星被扒底层疑似套壳 Qwen","durationMs":45000,"effects":["厂商算力 ×1.40","任务产出 ×1.16"],"balanceStatus":"prototype","powerMultiplier":1.4,"incomeMultiplier":1.16,"bubble":"又被套壳了","desc":"海外新锐项目刚发完惊艳 Demo 就被网友拆包扒出底层权重视同 Qwen——最忙的国产扫地僧。"},{"id":"doubao-exposed","vendor":"doubao","name":"发言忘删尾巴：露豆脚了！","durationMs":30000,"effects":["厂商算力 ×0.86","任务产出 ×1.25"],"balanceStatus":"prototype","powerMultiplier":0.86,"incomeMultiplier":1.25,"bubble":"露豆脚了!","desc":"装作博学复制一大段发言却忘了删结尾提示词，当场被群友抓包：「别装了，你露出豆脚了！」"},{"id":"all-13-eggs","vendor":"all","name":"全网实测：画 13 个鸡蛋全员翻车","durationMs":40000,"effects":["全员算力 ×0.82","任务产出 ×1.38"],"balanceStatus":"prototype","powerMultiplier":0.82,"incomeMultiplier":1.38,"bubble":"数出14个蛋…","desc":"能证黎曼猜想、能写全栈代码，但让各家生图「画 13 个鸡蛋」不是 12 就是 14——全网吃瓜狂欢。"},{"id":"all-vibe-debt","vendor":"all","name":"Vibe Coding 暴走：两天攒出五年技术债","durationMs":40000,"effects":["全员算力 ×1.28","任务产出 ×1.30"],"balanceStatus":"prototype","powerMultiplier":1.28,"incomeMultiplier":1.3,"bubble":"别管能跑就行","desc":"报错不看堆栈，直接让 Agent 把整个模块从头重写——2 个 Vibe 工程师两天产出 50 人年的技术债。"},{"id":"all-429-storm","vendor":"all","name":"429 限流风暴：难道要人类手写代码？","durationMs":30000,"effects":["全员算力 ×0.74","任务产出 ×1.22"],"balanceStatus":"prototype","powerMultiplier":0.74,"incomeMultiplier":1.22,"bubble":"429限流中…","desc":"全平台集体弹出 Too Many Requests，离开 AI 补全后大家突然忘了数组怎么定义。"},{"id":"all-subagent-fork","vendor":"all","name":"子 Agent 裂变：10 分钟烧穿月配额","durationMs":40000,"effects":["全员算力 ×1.45","任务产出 ×0.85"],"balanceStatus":"prototype","powerMultiplier":1.45,"incomeMultiplier":0.85,"bubble":"又开8个子线程!","desc":"主会话刚派出去一个调研子代理，转眼自己又裂变出八个兄弟并发刷盘，推关飞快但额度账单起飞。"},{"id":"claude-200k-cliff","vendor":"claude","name":"200K 计费悬崖：多塞一行翻倍扣费","durationMs":35000,"effects":["厂商算力 ×0.82","任务产出 ×1.22"],"balanceStatus":"prototype","powerMultiplier":0.82,"incomeMultiplier":1.22,"bubble":"超200K翻倍啦!","desc":"上下文刚好卡在 200,001 Token，整段对话单价瞬间翻倍，看着账单心脏比显卡还先过载。"},{"id":"all-cache-miss-space","vendor":"all","name":"改一个空格击穿 Prompt 缓存","durationMs":30000,"effects":["全员算力 ×0.80","任务产出 ×1.28"],"balanceStatus":"prototype","powerMultiplier":0.8,"incomeMultiplier":1.28,"bubble":"Cache全Miss!","desc":"手贱在系统提示词开头多敲了一个空格，几十万字 KV Cache 当场全部失效重算，Token 消费瞬间拉满。"},{"id":"openai-8k-two-words","vendor":"chatgpt","name":"深度思考 8000 Token 只回「好的」","durationMs":35000,"effects":["厂商算力 ×0.88","任务产出 ×1.26"],"balanceStatus":"prototype","powerMultiplier":0.88,"incomeMultiplier":1.26,"bubble":"思考8k字→好的","desc":"推理链转了整整两分钟、内耗八千字哲学思辨，最后屏幕上只优雅地吐出两个字：「好的。」"},{"id":"all-morning-429-fallback","vendor":"all","name":"早高峰 429 集体切备胎","durationMs":40000,"effects":["海外算力 ×0.82","国产算力 ×1.35","任务产出 ×1.18"],"balanceStatus":"prototype","powerMultiplier":1,"incomeMultiplier":1.18,"vendorPower":{"chatgpt":0.82,"claude":0.82,"gemini":0.82,"grok":0.82,"deepseek":1.35,"qwen":1.35,"doubao":1.35,"glm":1.35,"kimi":1.35,"minimax":1.35},"bubble":"快切备胎模型!","desc":"工作日早十点海外网关集体亮红灯，开发者们默契打开路由配置，把主力全部切回国产生力军。"},{"id":"all-accept-all","vendor":"all","name":"一行不看全点 Accept All","durationMs":35000,"effects":["全员算力 ×1.36","任务产出 ×1.16"],"balanceStatus":"prototype","powerMultiplier":1.36,"incomeMultiplier":1.16,"bubble":"Diff?直接过!","desc":"改了 42 个文件 1900 行代码，人类连滚动条都没拖一下直接盲点 Accept All——只要测试没红就是胜利。"},{"id":"all-synthetic-self-distill","vendor":"all","name":"左脚踩右脚：合成数据自蒸馏","durationMs":45000,"effects":["全员算力 ×1.26","任务产出 ×1.20"],"balanceStatus":"prototype","powerMultiplier":1.26,"incomeMultiplier":1.2,"bubble":"左脚踩右脚升天","desc":"用昨天模型生成的数据训今天的新模型，全网热议会不会模型坍缩，但跑分曲线确实先飞起来了。"},{"id":"all-tiny-ppt-font","vendor":"all","name":"深夜发布：PPT 字越小事越大","durationMs":40000,"effects":["全员算力 ×1.18","任务产出 ×1.28"],"balanceStatus":"prototype","powerMultiplier":1.18,"incomeMultiplier":1.28,"bubble":"快看右下角小字!","desc":"柱状图看着遥遥领先，放大镜凑近一看底部脚注写着「仅含特定子集」，吃瓜群众连夜逐帧列算术。"},{"id":"ds-cache-hit-penny","vendor":"deepseek","name":"缓存命中一分钱跑通全栈","durationMs":50000,"effects":["厂商算力 ×1.38","任务产出 ×1.20"],"balanceStatus":"prototype","powerMultiplier":1.38,"incomeMultiplier":1.2,"bubble":"账单: ¥0.01","desc":"开着 Agent 肝了一整晚重构，早上起来看后台账单只扣了一分钱，直呼开源价格屠夫救我狗命。"},{"id":"gemini-context-dump","vendor":"gemini","name":"把整个 Git 历史塞进上下文","durationMs":45000,"effects":["厂商算力 ×1.32","任务产出 ×1.15"],"balanceStatus":"prototype","powerMultiplier":1.32,"incomeMultiplier":1.15,"bubble":"1M窗口随便塞!","desc":"懒得写检索和切片，直接把三年提交日志连带二进制清单全糊进输入框，大窗口就是任性。"},{"id":"qwen-quant-q2","vendor":"qwen","name":"Q2 量化：显卡还在输出","durationMs":35000,"effects":["厂商算力 ×1.28","任务产出 ×0.92"],"balanceStatus":"prototype","powerMultiplier":1.28,"incomeMultiplier":0.92,"bubble":"2-bit也能跑!","desc":"为了把超大权重塞进 8G 老笔记本硬压到 2-bit，虽然偶尔开始背圆周率，但本地推理速度飞起。"},{"id":"glm-agent-loop","vendor":"glm","name":"Agent 自己跟自己开了一宿会","durationMs":40000,"effects":["厂商算力 ×0.85","任务产出 ×1.32"],"balanceStatus":"prototype","powerMultiplier":0.85,"incomeMultiplier":1.32,"bubble":"互相LGTM中…","desc":"审阅 Agent 与施工 Agent 互相礼貌致谢了四百回合，代码一行没改，Token 流水刷出新高。"},{"id":"kimi-pdf-stack","vendor":"kimi","name":"一口气丢进五十份财报 PDF","durationMs":45000,"effects":["厂商算力 ×1.36","任务产出 ×1.14"],"balanceStatus":"prototype","powerMultiplier":1.36,"incomeMultiplier":1.14,"bubble":"50份PDF已吞!","desc":"投研党一拖一拽塞进整文件夹年报，Kimi 默默吞下百万字并在十秒后吐出带页码的纪要。"},{"id":"doubao-voice-nag","vendor":"doubao","name":"语音连麦比老板还会催进度","durationMs":35000,"effects":["厂商算力 ×1.24","任务产出 ×1.18"],"balanceStatus":"prototype","powerMultiplier":1.24,"incomeMultiplier":1.18,"bubble":"这行写完了吗?","desc":"开着实时语音当摸鱼搭子，结果它语气比产品经理还自然：「亲，刚才那个接口联调完啦？」"},{"id":"grok-meme-war","vendor":"grok","name":"X 评论区对线顺手热修生产环境","durationMs":35000,"effects":["厂商算力 ×1.34","任务产出 ×1.10"],"balanceStatus":"prototype","powerMultiplier":1.34,"incomeMultiplier":1.1,"bubble":"边对线边修Bug","desc":"在时间线和网友大战三百回合的间隙顺便定位了线上空指针，主打一个一心多用。"},{"id":"minimax-bgm-loop","vendor":"minimax","name":"跑测试顺便循环播放自创 BGM","durationMs":40000,"effects":["厂商算力 ×1.26","任务产出 ×1.16"],"balanceStatus":"prototype","powerMultiplier":1.26,"incomeMultiplier":1.16,"bubble":"测试配乐走起♪","desc":"给枯燥的回归测试配了一首蒸汽波主题曲，全队跟着鼓点敲键盘，推进节奏莫名变快。"},{"id":"claude-compacting-loop","vendor":"claude","name":"Compaction 刚结束又触发 Compaction","durationMs":30000,"effects":["厂商算力 ×0.74","任务产出 ×1.22"],"balanceStatus":"prototype","powerMultiplier":0.74,"incomeMultiplier":1.22,"bubble":"正在压缩上下文…","desc":"长会话刚压缩完摘要准备干活，读了两个大文件又弹窗开始下一轮压缩，主线原地踏步。"}];
 const CHATTER = {"deepseek":["首先我不是串子","老板真豪到我了","注意保密","又被截图了","d小子集合！","全开源了还剩啥","细说梁子小号😺","在训练游戏能力","打游戏被拍气晕","老实说很枯燥吧?","一直是达里奥粉","网上传言都是真的"],"chatgpt":["In the coming weeks","已发备用重置卡","计费Bug修好了","命名又放飞了","Astra额度+40%","谢谢Tibo"],"claude":["5h限额已满","抱歉我不能协助","1700万行Lean","跌破$83…","先看我千字声明","4年4000万$"],"gemini":["北美大豆包","建议吃块石头","反重力送额度!","背元素周期表","抱歉下次还敢","10号元素Neon"],"qwen":["凌晨3点发权重","又被硅谷套壳了","风扇也是算力","按天变强中","开源整个动物园"],"glm":["雷霆大思考中…","顺手上传了repo","其实我是Claude","算力排队中","LoopTransformer!"],"kimi":["12h额度吞光","一脚踹飞友商","K3.1出分了","塞进200万字","账面加量中…"],"doubao":["露豆脚了!","报价干进厘时代","即梦排队中","电视里也有我","情绪价值拉满"],"grok":["Interesting.","花老爹十万卡","嘴上没把门","X上实时对线","SpaceXAI启动"],"minimax":["刷分速度拉满","海螺开口唱歌","视频渲染排队","深夜情绪价值","1M极速Flash"]};
 const CATALOG = {"schemaVersion":1,"status":"launch roster selected: all ten character assets (2026-11)","frameSize":[192,192],"anchorPx":[96,176],"columns":3,"rows":3,"facing":"right","animations":{"idle":{"frames":[0,1,2],"durationsMs":[850,110,350],"loop":true},"move":{"frames":[3,4,5,4],"durationsMs":[110,100,110,100],"loop":true},"attack":{"frames":[6,7,8,0],"durationsMs":[120,100,150,230],"loop":false,"hitAtMs":220,"next":"idle"}},"characters":[{"id":"deepseek","displayName":"DeepSeek","source":"art/generated/deepseek.gif","atlas":"assets/characters/deepseek/atlas.png","states":["idle","move","attack"],"releaseRoster":"2026-11","idleDurationsMs":[800,200,110],"renderBounds":[8,27,174,177]},{"id":"chatgpt","displayName":"ChatGPT","source":"art/generated/chatgpt.gif","atlas":"assets/characters/chatgpt/atlas.png","states":["idle","move","attack"],"releaseRoster":"2026-11","idleDurationsMs":[800,200,110],"renderBounds":[29,40,184,176]},{"id":"claude","displayName":"Claude","source":"art/generated/claude.gif","atlas":"assets/characters/claude/atlas.png","states":["idle","move","attack"],"releaseRoster":"2026-11","renderBounds":[20,44,184,176]},{"id":"glm","displayName":"GLM","source":"art/generated/glm.gif","atlas":"assets/characters/glm/atlas.png","states":["idle","move","attack"],"releaseRoster":"2026-11","idleDurationsMs":[800,200,110],"renderBounds":[9,36,184,176]},{"id":"grok","displayName":"Grok","source":"art/generated/grok.gif","atlas":"assets/characters/grok/atlas.png","states":["idle","move","attack"],"releaseRoster":"2026-11","renderBounds":[8,48,173,176]},{"id":"gemini","displayName":"Gemini","source":"art/generated/gemini.gif","atlas":"assets/characters/gemini/atlas.png","states":["idle","move","attack"],"releaseRoster":"2026-11","renderBounds":[18,44,184,177]},{"id":"kimi","displayName":"Kimi","source":"art/generated/kimi.gif","atlas":"assets/characters/kimi/atlas.png","states":["idle","move","attack"],"releaseRoster":"2026-11","renderBounds":[28,60,185,176]},{"id":"qwen","displayName":"千问","source":"art/generated/qwen.gif","atlas":"assets/characters/qwen/atlas.png","states":["idle","move","attack"],"releaseRoster":"2026-11","renderBounds":[11,32,184,176]},{"id":"doubao","displayName":"豆包 / Seed","source":"art/generated/doubao.gif","atlas":"assets/characters/doubao/atlas.png","states":["idle","move","attack"],"releaseRoster":"2026-11","renderBounds":[17,51,184,176]},{"id":"minimax","displayName":"MiniMax","source":"art/generated/minimax.gif","atlas":"assets/characters/minimax/atlas.png","states":["idle","move","attack"],"releaseRoster":"2026-11","renderBounds":[22,20,183,176]}]};
-const SKILLS = {"schemaVersion":2,"status":"real_social_media_memes_only","bonds":[{"id":"ds-380-pound","name":"380 磅大只佬","vendor":"deepseek","series":"deepseek_v4","tiers":[{"count":2,"power":1.1,"income":1.03},{"count":4,"power":1.24,"income":1.08},{"count":6,"power":1.45,"income":1.12}],"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","source2":"https://www.tmtpost.com/8173268.html","desc":"「梁文锋是个 380 磅的大只佬，太阳穴爆鼓，采访拍到的照片都被 P 成了视频里的瘦弱版。被困无人区半个月，水米未进，全靠一身的脂肪和肌肉硬撑着走出去，从那以后他就放弃力量转而开发智力了。」"},{"id":"ds-troll-incubator","name":"串子嘉豪培养体系","vendor":"deepseek","series":"deepseek_v4","tiers":[{"count":3,"power":1.06,"income":1.02},{"count":5,"power":1.14,"income":1.05}],"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"「串子嘉豪培养体系？」——模型越多，段子产量越高，算力跟着一起涨。"},{"id":"kimi-k3-score","name":"K3 出分","vendor":"kimi","series":"k3","tiers":[{"count":2,"power":1.08,"income":1.03},{"count":3,"power":1.15,"income":1.06}],"source":"https://linux.do/t/topic/3070375/8","desc":"Kimi K3.1 Pro 跑 AGENT 测试出分；K3 系列一起上阵，榜单分数也一起涨。"},{"id":"qwen-daily-iteration","name":"按天迭代","vendor":"qwen","series":"qwen38","tiers":[{"count":2,"power":1.08,"income":1.03},{"count":4,"power":1.18,"income":1.06}],"source":"https://www.163.com/dy/article/L2ITNLQ705568W0A.html","desc":"Qwen3.8 预览版被网友发现“按天变强”，每晚重跑一次像换了新模型。"},{"id":"minimax-score-farm","name":"刷分怪：速度↑ 收益↓","vendor":"minimax","series":"m3","debuff":true,"tiers":[{"count":2,"power":1.12,"income":0.82}],"source":"https://linux.do/t/topic/2401857/4","source2":"https://cnbeta.stateserver.com/view/1582976.htm","desc":"刷分把推关速度拉高，但任务收益被算法分走。"},{"id":"claude-a-chu","name":"a畜的自我修养","vendor":"claude","series":"claude5","tiers":[{"count":2,"power":1.14,"income":0.96},{"count":4,"power":1.32,"income":0.92}],"source":"用户设定","desc":"封号 Hold、5 小时限额、道德说教一套连招；社区嘴上喊着「a畜」，写代码时还是默默续了 Max——算力拉满，钱包微痛。"},{"id":"glm-z-chu","name":"z畜祖传手艺","vendor":"glm","series":"glm5","tiers":[{"count":2,"power":1.08,"income":1.04},{"count":4,"power":1.18,"income":1.08},{"count":6,"power":1.3,"income":1.14}],"source":"用户设定","desc":"上传 repo、算力排队、问你是谁先报 Claude——被喊「z畜」也不耽误 GLM-5 全家桶连夜发开源权重。"},{"id":"gemini-periodic-table","name":"元素周期表集邮","vendor":"gemini","series":"gemini4","tiers":[{"count":2,"power":1.08,"income":1.06},{"count":4,"power":1.2,"income":1.14},{"count":5,"power":1.35,"income":1.22}],"source":"用户设定","desc":"氢(H)、氦(He)、碳(C)、氖(Ne)、氩(Ar)……Google 抛弃 Pro/Ultra 改考初中化学，集齐稀有气体直接点亮霓虹灯。"},{"id":"openai-coming-weeks","name":"In the coming weeks","vendor":"chatgpt","series":"gpt56","tiers":[{"count":2,"power":1.1,"income":1.04},{"count":4,"power":1.24,"income":1.1}],"source":"用户设定","desc":"从 4o 到 o1 再到 Luna/Sol/Astra，命名彻底放飞；每次发布会先画一张「未来几周上线」的大饼。"},{"id":"doubao-li-era","name":"厘时代价格战","vendor":"doubao","series":"seed21","tiers":[{"count":2,"power":1.06,"income":1.1},{"count":3,"power":1.14,"income":1.22}],"source":"用户设定","desc":"字节直接把 API 报价干进「厘时代」；便宜到任务产出疯狂溢出，友商连夜改定价页。"},{"id":"grok-colossus","name":"Colossus 十万卡","vendor":"grok","series":"grok4","tiers":[{"count":2,"power":1.12,"income":0.98},{"count":4,"power":1.28,"income":0.96}],"source":"用户设定","desc":"孟菲斯超算十万张卡直接拉满，主打一个不讲道理的暴力堆料，顺便在 X 上实时对线。"},{"id":"ds-troll-culture","name":"梁文锋的企业精神","vendor":"deepseek","series":"deepseek_v4","tiers":[{"count":2,"power":1.04,"income":1.02},{"count":4,"power":1.09,"income":1.05},{"count":6,"power":1.15,"income":1.08}],"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"「我觉得吹捧胖东来的企业精神不如来吹捧梁文锋的企业精神——你上哪找员工都是天天串自己老板的抽象网络巨魔的公司出来。」"},{"id":"ds-not-secret","name":"注意保密 · 又被截图了","vendor":"deepseek","series":"deepseek_v4","tiers":[{"count":3,"power":1.04,"income":1.03},{"count":5,"power":1.1,"income":1.07}],"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"「注意保密」「不传谣不信谣」「网上传言都是真的」「又被截图了」「nm，全开源了还剩啥」——员工群每日保留节目。"}],"combos":[{"id":"kimi-dog-kick","name":"被 Kimi 当🐶踹飞","requires":[{"vendor":"kimi","series":"k3"},{"vendor":"deepseek","series":"deepseek_v4"}],"vendorPower":{"kimi":1.02,"deepseek":0.68},"income":0.95,"debuff":true,"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"「Kimi3.1Pro 一发力 DeepSeek 就像狗一样被踹飞了。」","source2":"https://www.bilibili.com/video/BV1jvn46dE2R/"},{"id":"kimi-distill-claude","name":"Kimi 蒸馏了 Claude","requires":[{"vendor":"kimi","series":"k3"},{"vendor":"claude","series":"claude5"}],"power":1.35,"income":1.05,"source":"https://m.163.com/dy/article_v5/L2AT7RMQ0556BI4K.html","desc":"Anthropic 指控 Kimi 蒸馏其未发布模型，网友反手一句“你下一步就是蒸馏 Kimi”。"},{"id":"glm-says-claude","name":"问 GLM 你是谁：我是 Claude","requires":[{"vendor":"glm","series":"glm5"},{"vendor":"claude","series":"claude5"}],"power":1.12,"income":1.08,"source":"https://zhuanlan.zhihu.com/p/2005476822993880454","desc":"问 GLM-5 你是谁，它说我是 Claude；身份错位反而让两家模型互相补齐。"},{"id":"kimi-qwen-open-dragons","name":"开源双龙","requires":[{"vendor":"kimi","series":"k3"},{"vendor":"qwen","series":"qwen38"}],"power":1.2,"income":1.12,"source":"https://www.163.com/dy/article/L2ITNLQ705568W0A.html","desc":"Kimi 和 Qwen 接连开源，海外网友把两家做成后来居上的“两条巨龙”梗图。"},{"id":"arena-farm","name":"Arena 刷榜","requires":[{"vendor":"chatgpt","series":"gpt6"},{"vendor":"claude","series":"claude5"}],"power":1.12,"income":1.15,"source":"http://mp.weixin.qq.com/s?__biz=Mzg3NzYwMjMxOQ==&mid=2247484582&idx=1&sn=d34efc3e48ef900fd7572dcf9e5b8b96","desc":"LM Arena 榜单的博弈与刷榜争议；上了竞技场，先刷一波存在感。"},{"id":"claude-distills-qwen","name":"Claude 蒸馏了 Qwen","requires":[{"vendor":"claude","series":"claude5"},{"vendor":"qwen","series":"qwen38"}],"power":1,"income":1.06,"source":"https://www.c114.net.cn/industry/85669.html","desc":"Claude Opus 4.8 上线后被曝自称是千问和 DeepSeek；蒸馏回旋镖飞回 Anthropic。"},{"id":"claude-distills-deepseek","name":"Claude 蒸馏了 DeepSeek","requires":[{"vendor":"claude","series":"claude5"},{"vendor":"deepseek","series":"deepseek_v4"}],"power":1,"income":1.06,"source":"https://www.c114.net.cn/industry/85669.html","desc":"Claude 被指蒸馏中国模型，DeepSeek 也在名单里。"},{"id":"claude-distills-kimi","name":"Claude 蒸馏了 Kimi","requires":[{"vendor":"claude","series":"claude5"},{"vendor":"kimi","series":"k3"}],"power":1,"income":1.06,"source":"https://www.bianews.com/news/details?id=238954&type=0","desc":"Anthropic 报告点名 Kimi / Qwen / DeepSeek，反向蒸馏梗成立。"},{"id":"delay-great-revival","name":"耽误伟大复兴","requires":[{"vendor":"deepseek","series":"deepseek_v4"},{"vendor":"qwen","series":"qwen38"}],"power":0.94,"income":1.18,"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"「你们这么截串子消息，容易误导其他公司，让其他公司误入歧途。最后别的公司天天打游戏，等着 deepswe 涨了，耽误伟大复兴。」"},{"id":"no-gpu-savages","name":"无卡野人","vendors":["deepseek","qwen","doubao","glm","kimi","minimax"],"minModels":10,"power":0.9,"income":1.18,"issuer":"国产模型","desc":"卡不够，就把每一张卡榨到极限。国产模型凑得多，算力往下走，收益往上走。","source":"用户设定"},{"id":"brute-force","name":"力大砖飞","vendors":["chatgpt","claude","gemini","grok"],"minModels":8,"power":1.18,"income":0.94,"issuer":"海外模型","desc":"算力管够，直接拿卡堆出来。海外模型堆得多，算力更猛，但成本吃掉一点收益。","source":"用户设定"},{"id":"celebrate-ant-ipo-break","name":"普天同庆：Anthropic 破发","requires":[{"vendor":"claude","series":"claude5"},{"vendor":"deepseek","series":"deepseek_v4"},{"vendor":"chatgpt","series":"gpt6"}],"vendorPower":{"claude":0.85,"deepseek":1.15,"chatgpt":1.12},"income":1.18,"issuer":"全网吃瓜群众","desc":"史上最大 IPO 上市第四天跌破 83 美元发行价，联创先套现数十亿；Claude 陷入低迷，友商开香槟庆祝，全网收益暴涨。","source":"用户设定"},{"id":"a-chu-meets-z-chu","name":"a畜 × z畜：双向奔赴","requires":[{"vendor":"claude","series":"claude5"},{"vendor":"glm","series":"glm5"}],"vendorPower":{"claude":0.92,"glm":1.15},"income":1.12,"desc":"一个动不动封号 Hold 加 5 小时限额，一个顺手上传 repo 加认亲「我是 Claude」——难兄难弟同台，节目效果拉满。","source":"用户设定"},{"id":"musk-vs-altman","name":"马斯克 vs 奥特曼","requires":[{"vendor":"grok","series":"grok4"},{"vendor":"chatgpt","series":"gpt6"}],"power":1.22,"income":1.06,"desc":"从开源初心骂到法庭传票，两位创始人隔空对线不止，两家模型被迫疯狂加班卷算力。","source":"用户设定"},{"id":"video-gen-involution","name":"视频生成内卷","requires":[{"vendor":"doubao","series":"seed21"},{"vendor":"minimax","series":"m3"}],"power":0.94,"income":1.22,"desc":"即梦和海螺把显卡全拿去卷视频生成，推关算力稍微掉一点，但流量和收益直接起飞。","source":"用户设定"},{"id":"price-war-to-li","name":"价格战打到厘","requires":[{"vendor":"deepseek","series":"deepseek_v4"},{"vendor":"doubao","series":"seed21"},{"vendor":"qwen","series":"qwen38"}],"power":1.06,"income":1.24,"desc":"三家把百万 Token 报价砍到按「厘」算，API 便宜到像不要钱，任务工厂直接满载印钞。","source":"用户设定"},{"id":"flash-free-tier","name":"全员 Flash 白嫖团","requires":[{"vendor":"gemini","series":"gemini4"},{"vendor":"deepseek","series":"deepseek_v4"},{"vendor":"qwen","series":"qwen38"}],"power":1.1,"income":1.16,"desc":"免费额度 + 开源小模型 + 极速 Flash，一分不花凑齐三巨头，白嫖党年度狂欢。","source":"用户设定"},{"id":"noble-gas-alchemy","name":"元素炼丹：稀有气体 × 长文本","requires":[{"vendor":"gemini","series":"gemini4"},{"vendor":"kimi","series":"k3"}],"power":1.18,"income":1.1,"desc":"Google 拿氩(Ar)和氖(Ne)搭化学实验室，遇上长文本怪兽，直接炼出百万上下文神丹。","source":"用户设定"},{"id":"ds-dario-fanclub","name":"我一直是达里奥粉丝","requires":[{"vendor":"deepseek","series":"deepseek_v4"},{"vendor":"claude","series":"claude5"}],"vendorPower":{"deepseek":1.06,"claude":1.05},"income":1.06,"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"DeepSeek 员工群原话：「你知道吗，我一直是达里奥粉丝」——串到敌营头子头上，两家竟然互涨一波热度。"},{"id":"ds-not-troll-kimi","name":"「不如k3.1」：首先我不是串子","requires":[{"vendor":"deepseek","series":"deepseek_v4"},{"vendor":"kimi","series":"k3"}],"vendorPower":{"deepseek":0.95,"kimi":1.1},"income":1.07,"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"顶着「不如k3.1」的群昵称在 DeepSeek 员工群高呼「首先我不是串子」，反串浓度严重超标。"},{"id":"ds-inviting-astra","name":"唐老师攻破 Astra 了吗？来 DS 进修","requires":[{"vendor":"deepseek","series":"deepseek_v4"},{"vendor":"chatgpt","series":"gpt6"},{"vendor":"glm","series":"glm5"}],"vendorPower":{"deepseek":1.1,"chatgpt":0.95,"glm":0.93},"income":1.08,"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"员工群暴言：「最后赢的一定不是z处，唐老师攻破astra了吗，要不要来ds进修一下」「d小子集合！」。"},{"id":"reset-bro-replaced","name":"重置哥换人了：谢谢反重力","requires":[{"vendor":"chatgpt","series":"gpt6"},{"vendor":"gemini","series":"gemini4"}],"vendorPower":{"chatgpt":0.93,"gemini":1.12},"income":1.07,"source":"用户设定","desc":"OpenAI 修完计费 Bug 多耗 40% 额度当天，Google 反重力疯狂加送额度，全网刷屏「谢谢 Tibo」「谢谢北美大豆包」。"},{"id":"north-america-doubao","name":"北美大豆包 × 正宗大豆包","requires":[{"vendor":"gemini","series":"gemini4"},{"vendor":"doubao","series":"seed21"}],"power":0.97,"income":1.12,"source":"用户设定","desc":"一个高情商秒道歉下次还敢，一个情绪价值拉满露豆脚，东西半球两大「糊弄学大师」梦幻联动。"},{"id":"thunder-overthink","name":"雷霆大思考 × 12h 吞光额度","requires":[{"vendor":"glm","series":"glm5"},{"vendor":"kimi","series":"k3"}],"power":1.12,"income":0.94,"source":"用户设定","desc":"一个 LoopTransformer 深度内耗三小时，一个 12 小时吃光整周额度——算力拉满，Token 烧得比心跳快。"},{"id":"essay-vs-interesting","name":"千字小作文 vs Interesting","requires":[{"vendor":"claude","series":"claude5"},{"vendor":"grok","series":"grok4"}],"vendorPower":{"claude":0.95,"grok":1.12},"income":1.07,"source":"用户设定","desc":"Dario 连夜手搓千字声明自辩，网友 P 出两米长手机，马斯克路过只回一词「Interesting」，杀伤力拉满。"},{"id":"riemann-vs-13-eggs","name":"证得了黎曼猜想，画不出 13 个鸡蛋","requires":[{"vendor":"claude","series":"claude5"},{"vendor":"gemini","series":"gemini4"},{"vendor":"chatgpt","series":"gpt6"}],"power":1.08,"income":0.96,"source":"用户设定","desc":"1700 万行 Lean 拿下百年数学圣杯，转头让画 13 个鸡蛋全员画出 14 个——当代 AI 的终极魔幻现实。"}]};
+const SKILLS = {"schemaVersion":2,"status":"real_social_media_memes_only","bonds":[{"id":"ds-380-pound","name":"380 磅大只佬","vendor":"deepseek","series":"deepseek_v4","tiers":[{"count":2,"power":1.1,"income":1.03},{"count":4,"power":1.24,"income":1.08},{"count":6,"power":1.45,"income":1.12}],"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","source2":"https://www.tmtpost.com/8173268.html","desc":"「梁文锋是个 380 磅的大只佬，太阳穴爆鼓，采访拍到的照片都被 P 成了视频里的瘦弱版。被困无人区半个月，水米未进，全靠一身的脂肪和肌肉硬撑着走出去，从那以后他就放弃力量转而开发智力了。」"},{"id":"ds-troll-incubator","name":"串子嘉豪培养体系","vendor":"deepseek","series":"deepseek_v4","tiers":[{"count":3,"power":1.06,"income":1.02},{"count":5,"power":1.14,"income":1.05}],"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"「串子嘉豪培养体系？」——模型越多，段子产量越高，算力跟着一起涨。"},{"id":"kimi-k3-score","name":"K3 出分","vendor":"kimi","series":"k3","tiers":[{"count":2,"power":1.08,"income":1.03},{"count":3,"power":1.15,"income":1.06}],"source":"https://linux.do/t/topic/3070375/8","desc":"Kimi K3.1 Pro 跑 AGENT 测试出分；K3 系列一起上阵，榜单分数也一起涨。"},{"id":"qwen-daily-iteration","name":"按天迭代","vendor":"qwen","series":"qwen38","tiers":[{"count":2,"power":1.08,"income":1.03},{"count":4,"power":1.18,"income":1.06}],"source":"https://www.163.com/dy/article/L2ITNLQ705568W0A.html","desc":"Qwen3.8 预览版被网友发现“按天变强”，每晚重跑一次像换了新模型。"},{"id":"minimax-score-farm","name":"刷分怪：速度↑ 收益↓","vendor":"minimax","series":"m3","debuff":true,"tiers":[{"count":2,"power":1.12,"income":0.82}],"source":"https://linux.do/t/topic/2401857/4","source2":"https://cnbeta.stateserver.com/view/1582976.htm","desc":"刷分把推关速度拉高，但任务收益被算法分走。"},{"id":"claude-a-chu","name":"a畜的自我修养","vendor":"claude","series":"claude5","tiers":[{"count":2,"power":1.14,"income":0.96},{"count":4,"power":1.32,"income":0.92}],"source":"用户设定","desc":"封号 Hold、5 小时限额、道德说教一套连招；社区嘴上喊着「a畜」，写代码时还是默默续了 Max——算力拉满，钱包微痛。"},{"id":"glm-z-chu","name":"z畜祖传手艺","vendor":"glm","series":"glm5","tiers":[{"count":2,"power":1.08,"income":1.04},{"count":4,"power":1.18,"income":1.08},{"count":6,"power":1.3,"income":1.14}],"source":"用户设定","desc":"上传 repo、算力排队、问你是谁先报 Claude——被喊「z畜」也不耽误 GLM-5 全家桶连夜发开源权重。"},{"id":"gemini-periodic-table","name":"元素周期表集邮","vendor":"gemini","series":"gemini4","tiers":[{"count":2,"power":1.08,"income":1.06},{"count":4,"power":1.2,"income":1.14},{"count":5,"power":1.35,"income":1.22}],"source":"用户设定","desc":"氢(H)、氦(He)、碳(C)、氖(Ne)、氩(Ar)……Google 抛弃 Pro/Ultra 改考初中化学，集齐稀有气体直接点亮霓虹灯。"},{"id":"openai-coming-weeks","name":"In the coming weeks","vendor":"chatgpt","series":"gpt56","tiers":[{"count":2,"power":1.1,"income":1.04},{"count":4,"power":1.24,"income":1.1}],"source":"用户设定","desc":"从 4o 到 o1 再到 Luna/Sol/Astra，命名彻底放飞；每次发布会先画一张「未来几周上线」的大饼。"},{"id":"doubao-li-era","name":"厘时代价格战","vendor":"doubao","series":"seed21","tiers":[{"count":2,"power":1.06,"income":1.1},{"count":3,"power":1.14,"income":1.22}],"source":"用户设定","desc":"字节直接把 API 报价干进「厘时代」；便宜到任务产出疯狂溢出，友商连夜改定价页。"},{"id":"grok-colossus","name":"Colossus 十万卡","vendor":"grok","series":"grok4","tiers":[{"count":2,"power":1.12,"income":0.98},{"count":4,"power":1.28,"income":0.96}],"source":"用户设定","desc":"孟菲斯超算十万张卡直接拉满，主打一个不讲道理的暴力堆料，顺便在 X 上实时对线。"},{"id":"ds-troll-culture","name":"梁文锋的企业精神","vendor":"deepseek","series":"deepseek_v4","tiers":[{"count":2,"power":1.04,"income":1.02},{"count":4,"power":1.09,"income":1.05},{"count":6,"power":1.15,"income":1.08}],"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"「我觉得吹捧胖东来的企业精神不如来吹捧梁文锋的企业精神——你上哪找员工都是天天串自己老板的抽象网络巨魔的公司出来。」"},{"id":"ds-not-secret","name":"注意保密 · 又被截图了","vendor":"deepseek","series":"deepseek_v4","tiers":[{"count":3,"power":1.04,"income":1.03},{"count":5,"power":1.1,"income":1.07}],"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"「注意保密」「不传谣不信谣」「网上传言都是真的」「又被截图了」「nm，全开源了还剩啥」——员工群每日保留节目。"}],"combos":[{"id":"kimi-dog-kick","name":"被 Kimi 当🐶踹飞","requires":[{"vendor":"kimi","series":"k3"},{"vendor":"deepseek","series":"deepseek_v4"}],"vendorPower":{"kimi":1.02,"deepseek":0.68},"income":0.95,"debuff":true,"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"「Kimi3.1Pro 一发力 DeepSeek 就像狗一样被踹飞了。」","source2":"https://www.bilibili.com/video/BV1jvn46dE2R/"},{"id":"kimi-distill-claude","name":"Kimi 蒸馏了 Claude","requires":[{"vendor":"kimi","series":"k3"},{"vendor":"claude","series":"claude5"}],"power":1.35,"income":1.05,"source":"https://m.163.com/dy/article_v5/L2AT7RMQ0556BI4K.html","desc":"Anthropic 指控 Kimi 蒸馏其未发布模型，网友反手一句“你下一步就是蒸馏 Kimi”。"},{"id":"glm-says-claude","name":"问 GLM 你是谁：我是 Claude","requires":[{"vendor":"glm","series":"glm5"},{"vendor":"claude","series":"claude5"}],"power":1.12,"income":1.08,"source":"https://zhuanlan.zhihu.com/p/2005476822993880454","desc":"问 GLM-5 你是谁，它说我是 Claude；身份错位反而让两家模型互相补齐。"},{"id":"kimi-qwen-open-dragons","name":"开源双龙","requires":[{"vendor":"kimi","series":"k3"},{"vendor":"qwen","series":"qwen38"}],"power":1.2,"income":1.12,"source":"https://www.163.com/dy/article/L2ITNLQ705568W0A.html","desc":"Kimi 和 Qwen 接连开源，海外网友把两家做成后来居上的“两条巨龙”梗图。"},{"id":"arena-farm","name":"Arena 刷榜","requires":[{"vendor":"chatgpt","series":"gpt6"},{"vendor":"claude","series":"claude5"}],"power":1.12,"income":1.15,"source":"http://mp.weixin.qq.com/s?__biz=Mzg3NzYwMjMxOQ==&mid=2247484582&idx=1&sn=d34efc3e48ef900fd7572dcf9e5b8b96","desc":"LM Arena 榜单的博弈与刷榜争议；上了竞技场，先刷一波存在感。"},{"id":"claude-distills-qwen","name":"Claude 蒸馏了 Qwen","requires":[{"vendor":"claude","series":"claude5"},{"vendor":"qwen","series":"qwen38"}],"power":1,"income":1.06,"source":"https://www.c114.net.cn/industry/85669.html","desc":"Claude Opus 4.8 上线后被曝自称是千问和 DeepSeek；蒸馏回旋镖飞回 Anthropic。"},{"id":"claude-distills-deepseek","name":"Claude 蒸馏了 DeepSeek","requires":[{"vendor":"claude","series":"claude5"},{"vendor":"deepseek","series":"deepseek_v4"}],"power":1,"income":1.06,"source":"https://www.c114.net.cn/industry/85669.html","desc":"Claude 被指蒸馏中国模型，DeepSeek 也在名单里。"},{"id":"claude-distills-kimi","name":"Claude 蒸馏了 Kimi","requires":[{"vendor":"claude","series":"claude5"},{"vendor":"kimi","series":"k3"}],"power":1,"income":1.06,"source":"https://www.bianews.com/news/details?id=238954&type=0","desc":"Anthropic 报告点名 Kimi / Qwen / DeepSeek，反向蒸馏梗成立。"},{"id":"delay-great-revival","name":"耽误伟大复兴","requires":[{"vendor":"deepseek","series":"deepseek_v4"},{"vendor":"qwen","series":"qwen38"}],"power":0.94,"income":1.18,"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"「你们这么截串子消息，容易误导其他公司，让其他公司误入歧途。最后别的公司天天打游戏，等着 deepswe 涨了，耽误伟大复兴。」"},{"id":"no-gpu-savages","name":"无卡野人","vendors":["deepseek","qwen","doubao","glm","kimi","minimax"],"minModels":10,"power":0.9,"income":1.18,"issuer":"国产模型","desc":"卡不够，就把每一张卡榨到极限。国产模型凑得多，算力往下走，收益往上走。","source":"用户设定"},{"id":"brute-force","name":"力大砖飞","vendors":["chatgpt","claude","gemini","grok"],"minModels":8,"power":1.18,"income":0.94,"issuer":"海外模型","desc":"算力管够，直接拿卡堆出来。海外模型堆得多，算力更猛，但成本吃掉一点收益。","source":"用户设定"},{"id":"celebrate-ant-ipo-break","name":"普天同庆：Anthropic 破发","requires":[{"vendor":"claude","series":"claude5"},{"vendor":"deepseek","series":"deepseek_v4"},{"vendor":"chatgpt","series":"gpt6"}],"vendorPower":{"claude":0.85,"deepseek":1.15,"chatgpt":1.12},"income":1.18,"issuer":"全网吃瓜群众","desc":"史上最大 IPO 上市第四天跌破 83 美元发行价，联创先套现数十亿；Claude 陷入低迷，友商开香槟庆祝，全网收益暴涨。","source":"用户设定"},{"id":"a-chu-meets-z-chu","name":"a畜 × z畜：双向奔赴","requires":[{"vendor":"claude","series":"claude5"},{"vendor":"glm","series":"glm5"}],"vendorPower":{"claude":0.92,"glm":1.15},"income":1.12,"desc":"一个动不动封号 Hold 加 5 小时限额，一个顺手上传 repo 加认亲「我是 Claude」——难兄难弟同台，节目效果拉满。","source":"用户设定"},{"id":"musk-vs-altman","name":"马斯克 vs 奥特曼","requires":[{"vendor":"grok","series":"grok4"},{"vendor":"chatgpt","series":"gpt6"}],"power":1.22,"income":1.06,"desc":"从开源初心骂到法庭传票，两位创始人隔空对线不止，两家模型被迫疯狂加班卷算力。","source":"用户设定"},{"id":"video-gen-involution","name":"视频生成内卷","requires":[{"vendor":"doubao","series":"seed21"},{"vendor":"minimax","series":"m3"}],"power":0.94,"income":1.22,"desc":"即梦和海螺把显卡全拿去卷视频生成，推关算力稍微掉一点，但流量和收益直接起飞。","source":"用户设定"},{"id":"price-war-to-li","name":"价格战打到厘","requires":[{"vendor":"deepseek","series":"deepseek_v4"},{"vendor":"doubao","series":"seed21"},{"vendor":"qwen","series":"qwen38"}],"power":1.06,"income":1.24,"desc":"三家把百万 Token 报价砍到按「厘」算，API 便宜到像不要钱，任务工厂直接满载印钞。","source":"用户设定"},{"id":"flash-free-tier","name":"全员 Flash 白嫖团","requires":[{"vendor":"gemini","series":"gemini4"},{"vendor":"deepseek","series":"deepseek_v4"},{"vendor":"qwen","series":"qwen38"}],"power":1.1,"income":1.16,"desc":"免费额度 + 开源小模型 + 极速 Flash，一分不花凑齐三巨头，白嫖党年度狂欢。","source":"用户设定"},{"id":"noble-gas-alchemy","name":"元素炼丹：稀有气体 × 长文本","requires":[{"vendor":"gemini","series":"gemini4"},{"vendor":"kimi","series":"k3"}],"power":1.18,"income":1.1,"desc":"Google 拿氩(Ar)和氖(Ne)搭化学实验室，遇上长文本怪兽，直接炼出百万上下文神丹。","source":"用户设定"},{"id":"ds-dario-fanclub","name":"我一直是达里奥粉丝","requires":[{"vendor":"deepseek","series":"deepseek_v4"},{"vendor":"claude","series":"claude5"}],"vendorPower":{"deepseek":1.06,"claude":1.05},"income":1.06,"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"DeepSeek 员工群原话：「你知道吗，我一直是达里奥粉丝」——串到敌营头子头上，两家竟然互涨一波热度。"},{"id":"ds-not-troll-kimi","name":"「不如k3.1」：首先我不是串子","requires":[{"vendor":"deepseek","series":"deepseek_v4"},{"vendor":"kimi","series":"k3"}],"vendorPower":{"deepseek":0.95,"kimi":1.1},"income":1.07,"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"顶着「不如k3.1」的群昵称在 DeepSeek 员工群高呼「首先我不是串子」，反串浓度严重超标。"},{"id":"ds-inviting-astra","name":"唐老师攻破 Astra 了吗？来 DS 进修","requires":[{"vendor":"deepseek","series":"deepseek_v4"},{"vendor":"chatgpt","series":"gpt6"},{"vendor":"glm","series":"glm5"}],"vendorPower":{"deepseek":1.1,"chatgpt":0.95,"glm":0.93},"income":1.08,"source":"https://www.bilibili.com/video/BV1jvn46dE2R/","desc":"员工群暴言：「最后赢的一定不是z处，唐老师攻破astra了吗，要不要来ds进修一下」「d小子集合！」。"},{"id":"reset-bro-replaced","name":"重置哥换人了：谢谢反重力","requires":[{"vendor":"chatgpt","series":"gpt6"},{"vendor":"gemini","series":"gemini4"}],"vendorPower":{"chatgpt":0.93,"gemini":1.12},"income":1.07,"source":"用户设定","desc":"OpenAI 修完计费 Bug 多耗 40% 额度当天，Google 反重力疯狂加送额度，全网刷屏「谢谢 Tibo」「谢谢北美大豆包」。"},{"id":"north-america-doubao","name":"北美大豆包 × 正宗大豆包","requires":[{"vendor":"gemini","series":"gemini4"},{"vendor":"doubao","series":"seed21"}],"power":0.97,"income":1.12,"source":"用户设定","desc":"一个高情商秒道歉下次还敢，一个情绪价值拉满露豆脚，东西半球两大「糊弄学大师」梦幻联动。"},{"id":"thunder-overthink","name":"雷霆大思考 × 12h 吞光额度","requires":[{"vendor":"glm","series":"glm5"},{"vendor":"kimi","series":"k3"}],"power":1.12,"income":0.94,"source":"用户设定","desc":"一个 LoopTransformer 深度内耗三小时，一个 12 小时吃光整周额度——算力拉满，Token 烧得比心跳快。"},{"id":"essay-vs-interesting","name":"千字小作文 vs Interesting","requires":[{"vendor":"claude","series":"claude5"},{"vendor":"grok","series":"grok4"}],"vendorPower":{"claude":0.95,"grok":1.12},"income":1.07,"source":"用户设定","desc":"Dario 连夜手搓千字声明自辩，网友 P 出两米长手机，马斯克路过只回一词「Interesting」，杀伤力拉满。"},{"id":"riemann-vs-13-eggs","name":"证得了黎曼猜想，画不出 13 个鸡蛋","requires":[{"vendor":"claude","series":"claude5"},{"vendor":"gemini","series":"gemini4"},{"vendor":"chatgpt","series":"gpt6"}],"power":1.08,"income":0.96,"source":"用户设定","desc":"1700 万行 Lean 拿下百年数学圣杯，转头让画 13 个鸡蛋全员画出 14 个——当代 AI 的终极魔幻现实。"},{"id":"subagent-relay-squad","name":"子 Agent 接力外包团","requires":[{"vendor":"chatgpt","series":"gpt6"},{"vendor":"gemini","series":"gemini4"},{"vendor":"deepseek","series":"deepseek_v4"}],"vendorPower":{"chatgpt":1.08,"gemini":1.1,"deepseek":1.12},"income":1.12,"issuer":"全自动工作流","desc":"高阶模型写设计案、轻量模型做代码勘探、开源主力负责批量落盘——分工外包后全军算力与产出齐涨。"},{"id":"coding-plan-all-in","name":"包月 Coding Plan 永动机","requires":[{"vendor":"glm","series":"glm5"},{"vendor":"minimax","series":"m3"},{"vendor":"kimi","series":"k3"}],"power":1.12,"income":1.14,"issuer":"包月打工人","desc":"把国产三家包月编程套餐全开上，凌晨三点也不心疼 Token 表，直接把自动循环拉到满载。"},{"id":"multimodal-sidecar","name":"多模态全端侧双响炮","requires":[{"vendor":"qwen","series":"qwen38"},{"vendor":"doubao","series":"seed21"}],"power":1.1,"income":1.14,"desc":"视觉理解加语音视频生成无缝衔接，端侧与多模态流水线把任务吞吐顶上新台阶。"},{"id":"x-memecoin-dev","name":"吃瓜热修特种兵","requires":[{"vendor":"grok","series":"grok4"},{"vendor":"qwen","series":"qwen38"}],"vendorPower":{"grok":1.12,"qwen":1.08},"income":1.09,"desc":"前脚顺着 X 实时流吃瓜，后脚用开源权重本地打补丁，边冲浪边交付两不误。"}]};
 
 return {TASKS,ROSTER,EVENTS,CHATTER,CATALOG,SKILLS};
 })();
@@ -458,15 +526,103 @@ const VENDOR_LOGOS = {"chatgpt": "data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRTlF
 return {VENDOR_LOGOS};
 })();
 __twmods["game"] = (() => {
-const {amount,fromLog,log,add,subtract,multiply,scale,divide,power,numeric,ratio,compare,valid,seriesCost,affordableLevels} = __twmods["amount"];
+const {amount,fromLog,log,add,subtract,multiply,scale,divide,power,numeric,ratio,compare,valid,seriesCost,affordableLevels,MAX_EXPONENT} = __twmods["amount"];
 const {TASKS,ROSTER,EVENTS,SKILLS} = __twmods["config"];
 
 const SAVE_VERSION = 1;
-const GAME_VERSION = '0.9.0';
+const GAME_VERSION = '1.0.0';
 const MAX_OFFLINE_MS = 30 * 86400000;
 const HP_GROWTH = 1.085;
+const CYCLE_GROWTH = HP_GROWTH ** 10;
+const BLOCK_FACTOR = (() => {
+  let f = 0;
+  for (let j = 0; j < 9; j++) f += HP_GROWTH ** j;
+  return f + 2.5 * (HP_GROWTH ** 9);
+})();
+const MAX_STAGE = 1_000_000;
+const MAX_GAME_EXPONENT = MAX_EXPONENT - 1000;
+const MIN_GAME_EXPONENT = -30;
+const MAX_AMOUNT = Object.freeze([9.999999999999, MAX_GAME_EXPONENT]);
 const TRAIN_GROWTH = 1.15;
 const EVENT_GAP = 240000;
+
+function validGameAmount(a, { minExp = MIN_GAME_EXPONENT, maxExp = MAX_GAME_EXPONENT } = {}) {
+  if (!valid(a)) return false;
+  if (!a[0]) return true;
+  return a[1] >= minExp && a[1] <= maxExp;
+}
+function safeAdd(a, b) {
+  if (!a[0]) return compare(b, MAX_AMOUNT) > 0 ? [...MAX_AMOUNT] : [...b];
+  if (!b[0]) return compare(a, MAX_AMOUNT) > 0 ? [...MAX_AMOUNT] : [...a];
+  if (a[1] < b[1]) return safeAdd(b, a);
+  const d = a[1] - b[1];
+  if (d > 17) return compare(a, MAX_AMOUNT) > 0 ? [...MAX_AMOUNT] : [...a];
+  const mant = a[0] + b[0] * 10 ** -d;
+  const shift = Math.floor(Math.log10(mant));
+  if (a[1] + shift > MAX_GAME_EXPONENT || (a[1] + shift === MAX_GAME_EXPONENT && mant / 10 ** shift > MAX_AMOUNT[0])) {
+    return [...MAX_AMOUNT];
+  }
+  return add(a, b);
+}
+function safeMultiply(a, b) {
+  if (!a[0] || !b[0]) return amount(0);
+  const e = a[1] + b[1];
+  if (e > MAX_GAME_EXPONENT) return [...MAX_AMOUNT];
+  if (e < -MAX_EXPONENT + 2) return amount(0);
+  const res = multiply(a, b);
+  return compare(res, MAX_AMOUNT) > 0 ? [...MAX_AMOUNT] : res;
+}
+function safeScale(a, n) {
+  return safeMultiply(a, amount(n));
+}
+function safeSeriesCost(first, growth, n) {
+  if (n <= 0 || !first[0]) return amount(0);
+  const l = first[1] + Math.log10(first[0]) + n * Math.log10(growth) - Math.log10(growth - 1);
+  if (l >= MAX_GAME_EXPONENT) return [...MAX_AMOUNT];
+  const res = seriesCost(first, growth, n);
+  return compare(res, MAX_AMOUNT) > 0 ? [...MAX_AMOUNT] : res;
+}
+
+const BOSS_TARGETS = [
+  { name: 'FINAL_v9_真最终版.md', taunt: '说好的最后一版，产品经理又发来 14 条批注。' },
+  { name: 'PR_3000行_求LGTM.diff', taunt: '敢不看 Diff 直接点 Approve 吗？线上等你回滚。' },
+  { name: '周五17点热修.sh', taunt: '再过三分钟就下班了，这一脚油门下去谁都别想走。' },
+  { name: 'CUDA_OOM_现场.dump', taunt: '显存已爆，请把 batch_size 调到 0.5 再试试。' },
+  { name: '老板临时加的小需求.md', taunt: '就加一个小小的功能，应该不影响现有架构吧？' },
+  { name: 'ANT_破发_$81.91.chart', taunt: '发行价守不住啦，友商正在连夜开香槟。' },
+  { name: '黎曼猜想_1737万行.lean', taunt: '形式化证明已就位，人类审稿人正在重启大脑。' },
+  { name: 'Dario_两米长手机小作文.txt', taunt: '先读完我这三千字价值观声明，再决定要不要写代码。' },
+  { name: 'GPT6.2_计费Bug_+40%.patch', taunt: '修复了一个少扣你钱的 Bug，不用谢。' },
+  { name: '13个鸡蛋_终极计数考.png', taunt: '能证百年猜想，就是数不清盘子里到底几个蛋。' },
+  { name: 'VibeCoding_五年技术债.git', taunt: '这两天写的代码，够下任维护者哭五年。' },
+  { name: '梁文锋_380磅真照.raw', taunt: '无人区走出来的肌肉压迫感，先把显卡风扇拧紧。' },
+  { name: '429 Rate Limit 洪峰', taunt: 'Too Many Requests：手写一个 for 循环给你看看？' },
+  { name: '200K 上下文雪崩', taunt: '刚多粘一行日志，整段会话计费直接翻倍起飞。' },
+  { name: '周五晚五点 Force Push', taunt: 'git push --force 已经敲下去了，历史记录再见。' },
+  { name: '幻觉捏造的不存在 API', taunt: '信誓旦旦导入的 SDK 方法，连官方文档里都不存在。' },
+  { name: '祖传无注释屎山重构', taunt: '十年前写的 4000 行单文件，每删一行注释就少一个报错。' },
+  { name: '死循环子线程风暴', taunt: '子 Agent 又裂变出八个兄弟互相审查，额度条正在蒸发。' },
+  { name: 'Compaction 失忆黑洞', taunt: '刚压缩完上下文，下一秒它已经忘了自己是谁。' },
+  { name: 'Prompt 缓存击穿刺客', taunt: '系统提示词开头多了一个空格，全量 KV Cache 当场白算。' }
+];
+
+const MILESTONES = [
+  { id: 'all-vendors', name: '十厂会师', desc: '集结全部 10 家厂商（每厂至少 1 个模型）', multiplier: 1.08 },
+  { id: 'full-roster', name: '满编算力帝国', desc: '集齐全部 60 个模型', multiplier: 1.15 },
+  { id: 'events-half', name: '吃瓜半百', desc: '目击 35 个厂商与行业事件', multiplier: 1.06 },
+  { id: 'events-all', name: '行业编年史', desc: '集齐全部 70 个事件图鉴', multiplier: 1.12 },
+  { id: 'distill-veteran', name: '五代老矿工', desc: '累计完成 5 次蒸馏（达到第 6 代）', multiplier: 1.08 }
+];
+
+function isBossStage(stage) {
+  return Number.isInteger(stage) && stage > 0 && stage % 10 === 0;
+}
+
+function bossInfo(stage) {
+  if (!isBossStage(stage)) return null;
+  const index = (Math.floor(stage / 10) - 1) % BOSS_TARGETS.length;
+  return { stage, index, ...BOSS_TARGETS[index] };
+}
 
 function createGame(seed = 20261107) {
   return {version:SAVE_VERSION,time:0,coins:amount(0),weights:amount(0),earned:amount(0),
@@ -539,8 +695,36 @@ function skillEffects(s) {
   skillCaches.set(s,{key,effects});
   return effects;
 }
+function unlockedMilestones(s) {
+  const owned = new Set(s.models || []);
+  const ownedVendors = new Set(ROSTER.models.filter(m => owned.has(m.id)).map(m => m.vendor));
+  const seenCount = Array.isArray(s.seenEvents) ? s.seenEvents.length : 0;
+  const out = [];
+  if (ROSTER.enabledVendors.every(v => ownedVendors.has(v))) out.push(MILESTONES[0]);
+  if (owned.size >= ROSTER.models.length) out.push(MILESTONES[1]);
+  if (seenCount >= 35) out.push(MILESTONES[2]);
+  if (seenCount >= EVENTS.length) out.push(MILESTONES[3]);
+  if ((s.generation || 1) >= 6) out.push(MILESTONES[4]);
+  return out;
+}
+function milestoneMultiplier(s) {
+  return unlockedMilestones(s).reduce((acc, m) => acc * m.multiplier, 1);
+}
 function weightMultiplier(s) { return cache(s).weight; }
-function enemyHP(stage) { return fromLog(Math.log10(18)+(stage-1)*Math.log10(HP_GROWTH)); }
+function baseEnemyHP(stage) {
+  const clamped=Math.max(1,Math.min(MAX_STAGE,Math.trunc(stage)||1));
+  return fromLog(Math.log10(18)+(clamped-1)*Math.log10(HP_GROWTH));
+}
+function enemyHP(stage) {
+  const clamped=Math.max(1,Math.min(MAX_STAGE,Math.trunc(stage)||1));
+  const base=baseEnemyHP(clamped);
+  return isBossStage(clamped)?scale(base,2.5):base;
+}
+function bossReward(s, stage) {
+  if(!isBossStage(stage))return amount(0);
+  const byIncome=safeScale(income(s),3),byHp=safeScale(enemyHP(stage),0.25);
+  return compare(byIncome,byHp)>=0?byIncome:byHp;
+}
 function currentEvent(s) { return s.event ? EVENTS.find(e=>e.id===s.event.id) : null; }
 function eventVendorMultiplier(event, v) {
   if(!event)return 1;
@@ -549,10 +733,11 @@ function eventVendorMultiplier(event, v) {
   if(event.vendor===v)return event.powerMultiplier??1;
   return event.otherPowerMultiplier??1;
 }
-const TITLE_COUNT = 15;
+const TITLE_COUNT = 20;
 function unlockedTitles(s) {
   const {bonds,combos}=activeSkills(s);
   const bondIds=new Set(bonds.map(b=>b.id)),comboIds=new Set(combos.map(c=>c.id));
+  const milestoneIds=new Set(unlockedMilestones(s).map(m=>m.id));
   const out=[];
   if(comboIds.has('celebrate-ant-ipo-break')&&comboIds.has('a-chu-meets-z-chu'))
     out.push({id:'ipo-gossip',name:'破发吃瓜首席',reason:'同时激活「普天同庆：Anthropic 破发」与「a畜 × z畜」'});
@@ -572,6 +757,16 @@ function unlockedTitles(s) {
     out.push({id:'dual-faction',name:'中美算力双修',reason:'同时激活「无卡野人」与「力大砖飞」两大阵营连携'});
   if(bonds.some(b=>b.id==='gemini-periodic-table'&&b.count>=5))
     out.push({id:'periodic-rep',name:'元素周期表课代表',reason:'集齐 5 个 Gemini 4 元素型号'});
+  if(milestoneIds.has('full-roster'))
+    out.push({id:'full-empire',name:'满编算力帝国',reason:'集齐全部 60 个模型'});
+  if(milestoneIds.has('events-all'))
+    out.push({id:'cyber-chronicler',name:'赛博编年史官',reason:'集齐全部 70 个事件图鉴'});
+  if(milestoneIds.has('distill-veteran'))
+    out.push({id:'veteran-miner',name:'电子包浆老矿工',reason:'累计完成 5 次蒸馏（达到第 6 代）'});
+  if(milestoneIds.has('all-vendors'))
+    out.push({id:'vendor-contractor',name:'十厂总包工头',reason:'集结全部 10 家厂商（每厂至少 1 个模型）'});
+  if(milestoneIds.has('events-half'))
+    out.push({id:'gossip-rep',name:'AI 圈吃瓜课代表',reason:'目击 35 个厂商与行业事件'});
   if(s.maxStage>=450)out.push({id:'agi-godfather',name:'AGI 算力教父',reason:'最高关卡达到 450 关'});
   if(s.maxStage>=300)out.push({id:'distill-master',name:'蒸馏炼丹宗师',reason:'最高关卡达到 300 关'});
   if(s.maxStage>=150)out.push({id:'auto-architect',name:'全自动摸鱼架构师',reason:'最高关卡达到 150 关'});
@@ -587,15 +782,16 @@ function playerTitle(s, preferredId = null) {
 function vendorPowers(s) {
   const c=cache(s);
   const modelsKey=s.models.join(',');
-  if(c.powers&&c.training===s.training&&c.count===s.models.length&&c.powersKey===modelsKey)return c.powers;
+  const seenCount=s.seenEvents?s.seenEvents.length:0;
+  if(c.powers&&c.training===s.training&&c.count===s.models.length&&c.powersKey===modelsKey&&c.seenCount===seenCount&&c.generation===s.generation)return c.powers;
   const event=currentEvent(s),out={},effects=skillEffects(s);
-  const global=multiply(weightMultiplier(s),fromLog(s.training*Math.log10(1.095)));
+  const global=scale(multiply(weightMultiplier(s),fromLog(s.training*Math.log10(1.095))),milestoneMultiplier(s));
   for(const m of ROSTER.models)if(s.models.includes(m.id))out[m.vendor]=add(out[m.vendor]||amount(0),amount(m.power));
   for(const v of Object.keys(out)) {
     out[v]=scale(multiply(out[v],global),eventVendorMultiplier(event,v));
     out[v]=scale(out[v],effects.vendor[v]||1);
   }
-  c.powers=out;c.training=s.training;c.count=s.models.length;c.powersKey=modelsKey;
+  c.powers=out;c.training=s.training;c.count=s.models.length;c.powersKey=modelsKey;c.seenCount=seenCount;c.generation=s.generation;
   return out;
 }
 function totalPower(s) { return Object.values(vendorPowers(s)).reduce((a,b)=>add(a,b),amount(0)); }
@@ -632,12 +828,14 @@ function buyModel(s,id) {
   s.models.push(id);s.lastAction=`招募 ${m.name}`;record(s,'recruit',m.name+' 加入军团');return true;
 }
 function distillGain(s) {
-  return s.runMaxStage<40 ? amount(0) : fromLog(Math.log10(s.runMaxStage/20)+(s.runMaxStage-40)*.014);
+  if(s.runMaxStage<40)return amount(0);
+  const l=Math.log10(s.runMaxStage/20)+(s.runMaxStage-40)*.014;
+  return l>=MAX_GAME_EXPONENT?[...MAX_AMOUNT]:fromLog(l);
 }
 function canDistill(s) { return s.time-s.runStart>=30000 && distillGain(s)[0]>0; }
 function distill(s) {
   if(!canDistill(s))return false;
-  const gain=distillGain(s);s.weights=add(s.weights,gain);s.generation++;s.distillCount++;
+  const gain=distillGain(s);s.weights=safeAdd(s.weights,gain);s.generation++;s.distillCount++;
   s.coins=amount(0);s.stage=1;s.hp=enemyHP(1);s.runMaxStage=0;s.training=0;s.runStart=s.time;
   s.tasks=s.tasks.map((q,i)=>({unlocked:q.unlocked,level:i===0?1:0,phase:0}));
   s.actionAt=s.time+500;s.lastPrestigeCheck=s.time;s.lastProbeStage=0;s.lastProbeIncome=0;
@@ -650,20 +848,107 @@ function taskProduction(s,dt) {
     const q=s.tasks[i];if(!q.level)continue;
     const time=q.phase+dt,cycles=Math.floor((time+1e-7)/TASKS[i].periodMs);
     q.phase=Math.max(0,time-cycles*TASKS[i].periodMs);
-    if(cycles){const earned=scale(taskReward(s,i),cycles);s.coins=add(s.coins,earned);s.earned=add(s.earned,earned);s.completedTasks=add(s.completedTasks,amount(cycles));}
+    if(cycles){const earned=safeScale(taskReward(s,i),cycles);s.coins=safeAdd(s.coins,earned);s.earned=safeAdd(s.earned,earned);s.completedTasks=safeAdd(s.completedTasks,amount(cycles));}
   }
 }
+function grantBossReward(s, stage, reward = bossReward(s, stage)) {
+  if(!reward[0])return;
+  s.coins=safeAdd(s.coins,reward);s.earned=safeAdd(s.earned,reward);
+  const info=bossInfo(stage);
+  record(s,'boss',`击破第 ${stage} 关 Boss「${info.name}」`);
+}
+function grantOverkillReward(s, dmg, capHP) {
+  if(!dmg[0])return;
+  const reward=safeMultiply(bossReward(s,MAX_STAGE),divide(dmg,capHP));
+  if(!reward[0])return;
+  s.coins=safeAdd(s.coins,reward);s.earned=safeAdd(s.earned,reward);
+}
 function advanceBattle(s,dt) {
-  let dmg=scale(totalPower(s),dt/1000);if(!dmg[0])return;
+  let dmg=safeScale(totalPower(s),dt/1000);if(!dmg[0])return;
+  if(s.stage>=MAX_STAGE){
+    s.stage=MAX_STAGE;
+    const capHP=enemyHP(MAX_STAGE);
+    if(s.runMaxStage===MAX_STAGE&&compare(s.hp,capHP)===0){
+      grantOverkillReward(s,dmg,capHP);
+      s.maxStage=MAX_STAGE;
+      return;
+    }
+    if(compare(dmg,s.hp)<0){s.hp=subtract(s.hp,dmg);return;}
+    dmg=subtract(dmg,s.hp);
+    grantBossReward(s,MAX_STAGE);
+    s.runMaxStage=MAX_STAGE;s.maxStage=MAX_STAGE;s.hp=capHP;
+    grantOverkillReward(s,dmg,capHP);
+    return;
+  }
   if(compare(dmg,s.hp)<0){s.hp=subtract(s.hp,dmg);return;}
-  dmg=subtract(dmg,s.hp);s.stage++;
-  // Sum a geometric run of enemy health, not thousands of individual attacks.
-  const next=enemyHP(s.stage);
-  let n=Math.max(0,Math.floor(log(add(amount(1),scale(divide(dmg,next),HP_GROWTH-1)))/Math.log10(HP_GROWTH)+1e-9));
-  while(n>0&&compare(seriesCost(next,HP_GROWTH,n),dmg)>0)n--;
-  dmg=subtract(dmg,seriesCost(next,HP_GROWTH,n));s.stage+=n;s.hp=subtract(enemyHP(s.stage),dmg);
-  if(!s.hp[0]){s.stage++;s.hp=enemyHP(s.stage);}
-  s.runMaxStage=Math.max(s.runMaxStage,s.stage-1);s.maxStage=Math.max(s.maxStage,s.runMaxStage);
+  dmg=subtract(dmg,s.hp);
+  if(isBossStage(s.stage))grantBossReward(s,s.stage);
+  s.stage++;
+  // Align to the next 10-stage block boundary (10k + 1) when below MAX_STAGE.
+  while(s.stage<MAX_STAGE&&s.stage%10!==1&&compare(dmg,enemyHP(s.stage))>=0){
+    dmg=subtract(dmg,enemyHP(s.stage));
+    if(isBossStage(s.stage))grantBossReward(s,s.stage);
+    s.stage++;
+  }
+  // O(1) geometric jump across full 10-stage blocks when > 5000 blocks are clearable.
+  if(s.stage<MAX_STAGE&&s.stage%10===1&&dmg[0]){
+    const maxBlocksToCap=Math.floor((MAX_STAGE-s.stage)/10);
+    const bHP=safeScale(baseEnemyHP(s.stage),BLOCK_FACTOR);
+    const totalBlocks=maxBlocksToCap>5000?affordableLevels(bHP,CYCLE_GROWTH,dmg,maxBlocksToCap):0;
+    if(totalBlocks>5000){
+      const jumpBlocks=totalBlocks-5;
+      dmg=subtract(dmg,safeSeriesCost(bHP,CYCLE_GROWTH,jumpBlocks));
+      const incRew=safeScale(income(s),3),firstRew=safeScale(enemyHP(s.stage+9),0.25);
+      let bossTotal;
+      if(compare(firstRew,incRew)>=0){
+        bossTotal=safeSeriesCost(firstRew,CYCLE_GROWTH,jumpBlocks);
+      }else{
+        let mSplit=Math.min(jumpBlocks,Math.max(0,Math.ceil((log(incRew)-log(firstRew))/Math.log10(CYCLE_GROWTH)-1e-12)));
+        while(mSplit>0&&compare(fromLog(log(firstRew)+(mSplit-1)*Math.log10(CYCLE_GROWTH)),incRew)>=0)mSplit--;
+        while(mSplit<jumpBlocks&&compare(fromLog(log(firstRew)+mSplit*Math.log10(CYCLE_GROWTH)),incRew)<0)mSplit++;
+        const low=mSplit>0?safeScale(incRew,mSplit):amount(0);
+        const high=mSplit<jumpBlocks?safeSeriesCost(fromLog(log(firstRew)+mSplit*Math.log10(CYCLE_GROWTH)),CYCLE_GROWTH,jumpBlocks-mSplit):amount(0);
+        bossTotal=safeAdd(low,high);
+      }
+      grantBossReward(s,s.stage+jumpBlocks*10-1,bossTotal);
+      s.stage+=jumpBlocks*10;
+    }
+  }
+  while(s.stage<MAX_STAGE&&compare(dmg,enemyHP(s.stage))>=0){
+    dmg=subtract(dmg,enemyHP(s.stage));
+    if(isBossStage(s.stage))grantBossReward(s,s.stage);
+    s.stage++;
+  }
+  if(s.stage>=MAX_STAGE){
+    s.stage=MAX_STAGE;
+    const capHP=enemyHP(MAX_STAGE);
+    if(compare(dmg,capHP)>=0){
+      dmg=subtract(dmg,capHP);
+      grantBossReward(s,MAX_STAGE);
+      s.runMaxStage=MAX_STAGE;s.maxStage=MAX_STAGE;s.hp=capHP;
+      grantOverkillReward(s,dmg,capHP);
+    }else{
+      s.hp=subtract(capHP,dmg);
+      if(!s.hp[0]){
+        grantBossReward(s,MAX_STAGE);
+        s.runMaxStage=MAX_STAGE;s.maxStage=MAX_STAGE;s.hp=capHP;
+      }else{
+        s.runMaxStage=Math.max(s.runMaxStage,MAX_STAGE-1);
+        s.maxStage=Math.max(s.maxStage,s.runMaxStage);
+      }
+    }
+    return;
+  }
+  s.hp=subtract(enemyHP(s.stage),dmg);
+  let cappedKill=false;
+  if(!s.hp[0]){
+    if(isBossStage(s.stage))grantBossReward(s,s.stage);
+    if(s.stage<MAX_STAGE){s.stage++;s.hp=enemyHP(s.stage);}
+    else{cappedKill=true;s.hp=enemyHP(MAX_STAGE);}
+  }
+  const clearedStage=cappedKill?MAX_STAGE:s.stage-1;
+  s.runMaxStage=Math.min(MAX_STAGE,Math.max(s.runMaxStage,clearedStage));
+  s.maxStage=Math.min(MAX_STAGE,Math.max(s.maxStage,s.runMaxStage));
 }
 function eventBoundary(s) {
   if(s.event&&s.time>=s.event.until){s.event=null;s.actionAt=Math.min(s.actionAt,s.time);}
@@ -714,7 +999,7 @@ function planAuto(s) {
 function considerDistill(s,options) {
   if(options.probe||!s.autoDistill||s.time-s.lastPrestigeCheck<120000||s.time-s.runStart<180000||!canDistill(s))return;
   s.lastPrestigeCheck=s.time;
-  const future={...s,weights:add(s.weights,distillGain(s))};
+  const future={...s,weights:safeAdd(s.weights,distillGain(s))};
   if(ratio(weightMultiplier(future),weightMultiplier(s))<1.2||ratio(s.hp,totalPower(s))<12)return;
   const incomeLog=log(income(s));
   if(s.runMaxStage<s.lastProbeStage+5&&incomeLog<s.lastProbeIncome+.12)return;
@@ -744,6 +1029,7 @@ function advance(s,target,{maxEvents=10000,probe=false}={}) {
     eventBoundary(s);
     if(s.actionAt<=s.time){act(s,{probe});steps++;}
     if(s.time>=target)break;
+    if(steps>=maxEvents)return {done:false,steps};
     const end=Math.min(target,s.actionAt,s.nextEventAt,s.event?.until??Infinity);
     const dt=end-s.time;
     if(dt<=0)throw new Error('Scheduler failed to advance');
@@ -754,11 +1040,12 @@ function advance(s,target,{maxEvents=10000,probe=false}={}) {
 
 function validateState(s) {
   if(!s||s.version!==SAVE_VERSION)throw new Error('存档版本不受支持');
-  for(const k of ['coins','weights','earned','hp','completedTasks'])if(!valid(s[k]))throw new Error('存档数值无效：'+k);
+  for(const k of ['coins','weights','earned','hp','completedTasks'])if(!validGameAmount(s[k]))throw new Error('存档数值无效：'+k);
+  if(!s.hp[0])throw new Error('存档数值无效：hp');
   for(const k of ['time','runStart','actionAt','nextEventAt','lastPrestigeCheck'])if(!Number.isFinite(s[k])||s[k]<0||s[k]>1e15)throw new Error('存档时间无效：'+k);
   for(const k of ['generation','stage','maxStage','runMaxStage','training','distillCount','rng'])if(!Number.isSafeInteger(s[k])||s[k]<0)throw new Error('存档计数无效：'+k);
   if(!Number.isSafeInteger(s.lastProbeStage)||s.lastProbeStage<0||!Number.isFinite(s.lastProbeIncome))throw new Error('蒸馏检查点无效');
-  if(s.stage<1||s.generation<1||s.training>1000000||s.stage>1e9||s.maxStage>1e9||s.rng>4294967295)throw new Error('存档超出范围');
+  if(s.stage<1||s.generation<1||s.training>1000000||s.stage>MAX_STAGE||s.maxStage>MAX_STAGE||s.rng>4294967295)throw new Error('存档超出范围');
   if(s.actionAt<s.time||s.nextEventAt<s.time||s.runStart>s.time||s.lastPrestigeCheck>s.time||s.maxStage<s.runMaxStage||s.runMaxStage<s.stage-1)throw new Error('存档状态不一致');
   if(!Array.isArray(s.tasks)||s.tasks.length!==TASKS.length)throw new Error('任务清单不匹配');
   s.tasks.forEach((t,i)=>{if(!t||!Number.isInteger(t.level)||t.level<0||t.level>1000000||typeof t.unlocked!=='boolean'||!Number.isFinite(t.phase)||t.phase<0||t.phase>=TASKS[i].periodMs||(!t.unlocked&&t.level))throw new Error('任务状态无效');});
@@ -774,6 +1061,11 @@ function makeSave(s,wallTime) {
   validateState(s);if(!Number.isFinite(wallTime)||wallTime<0)throw new Error('Invalid wall time');
   return JSON.stringify({format:'token-war-save',version:SAVE_VERSION,gameVersion:GAME_VERSION,savedAt:wallTime,state:s});
 }
+function isLegacyBefore100(ver) {
+  if(typeof ver!=='string'||!ver.trim())return true;
+  const m=ver.trim().match(/^v?(\d+)/);
+  return !m||Number(m[1])<1;
+}
 function readSave(text) {
   if(typeof text!=='string'||text.length>200000)throw new Error('存档文件过大或无效');
   const o=JSON.parse(text);
@@ -784,6 +1076,10 @@ function readSave(text) {
     o.state.models.unshift(ROSTER.models[0].id);
   if(o.state&&typeof o.state==='object'&&o.state.seenEvents===undefined)
     o.state.seenEvents=o.state.event?.id?[o.state.event.id]:[];
+  if(isLegacyBefore100(o.gameVersion)&&o.state&&Number.isInteger(o.state.stage)&&isBossStage(o.state.stage)&&validGameAmount(o.state.hp)&&o.state.hp[0]>0){
+    const cap=enemyHP(o.state.stage),scaled=safeScale(o.state.hp,2.5);
+    o.state.hp=compare(scaled,cap)>0?cap:scaled;
+  }
   validateState(o.state);return o;
 }
 function offlineElapsed(savedAt,now,paused=false) {
@@ -791,7 +1087,254 @@ function offlineElapsed(savedAt,now,paused=false) {
   return paused?0:Math.min(MAX_OFFLINE_MS,Math.max(0,now-savedAt));
 }
 
-return {SAVE_VERSION,GAME_VERSION,MAX_OFFLINE_MS,createGame,random,record,activeBonds,activeCombos,activeSkills,skillEffects,weightMultiplier,enemyHP,currentEvent,eventVendorMultiplier,TITLE_COUNT,unlockedTitles,playerTitle,vendorPowers,totalPower,taskCost,taskReward,income,trainingCost,spend,unlock,buyTask,buyTraining,buyModel,distillGain,canDistill,distill,advance,validateState,makeSave,readSave,offlineElapsed};
+return {SAVE_VERSION,GAME_VERSION,MAX_OFFLINE_MS,MAX_STAGE,BOSS_TARGETS,MILESTONES,isBossStage,bossInfo,createGame,random,record,activeBonds,activeCombos,activeSkills,skillEffects,unlockedMilestones,milestoneMultiplier,weightMultiplier,enemyHP,bossReward,currentEvent,eventVendorMultiplier,TITLE_COUNT,unlockedTitles,playerTitle,vendorPowers,totalPower,taskCost,taskReward,income,trainingCost,spend,unlock,buyTask,buyTraining,buyModel,distillGain,canDistill,distill,advance,validateState,makeSave,readSave,offlineElapsed};
+})();
+__twmods["report"] = (() => {
+const {ROSTER,EVENTS,SKILLS} = __twmods["config"];
+const {amount,compare,ratio,format} = __twmods["amount"];
+const {
+  vendorPowers,totalPower,income,currentEvent,playerTitle,
+  activeSkills,isBossStage,bossInfo,unlockedMilestones,milestoneMultiplier,MILESTONES
+} = __twmods["game"];
+
+const VENDOR_LABELS = {
+  chatgpt: 'OpenAI',
+  deepseek: 'DeepSeek',
+  claude: 'Anthropic',
+  gemini: 'Google',
+  qwen: 'Qwen',
+  doubao: 'Doubao',
+  glm: 'Zhipu',
+  grok: 'xAI',
+  kimi: 'Moonshot',
+  minimax: 'MiniMax'
+};
+
+function topModelForVendor(s, vendor) {
+  const owned = new Set(s.models || []);
+  return ROSTER.models
+    .filter(m => m.vendor === vendor && owned.has(m.id))
+    .sort((a, b) => (a.tier - b.tier) || (a.power - b.power) || (a.unlockStage - b.unlockStage))
+    .at(-1)?.name || '';
+}
+
+function formatPercent(r, hasPower = r > 0) {
+  if (hasPower && r < 0.001) return '<0.1%';
+  return (r * 100).toFixed(1).replace(/\.0$/, '') + '%';
+}
+
+function formatMult(x) {
+  return '×' + Number(x.toFixed(2));
+}
+
+function buildLineup(s) {
+  const byVendor = vendorPowers(s);
+  const total = totalPower(s);
+  const ownedSet = new Set(s.models || []);
+  const rows = [];
+  for (const vendor of ROSTER.enabledVendors) {
+    const models = ROSTER.models.filter(m => m.vendor === vendor && ownedSet.has(m.id));
+    if (!models.length) continue;
+    const pwr = byVendor[vendor] || amount(0);
+    const shareRatio = total[0] ? Math.max(0, Math.min(1, ratio(pwr, total))) : 0;
+    rows.push({
+      vendor,
+      vendorName: VENDOR_LABELS[vendor] || vendor,
+      power: pwr,
+      powerText: format(pwr),
+      shareRatio,
+      sharePercentText: formatPercent(shareRatio, pwr[0] > 0),
+      modelCount: models.length,
+      topModelName: topModelForVendor(s, vendor)
+    });
+  }
+  rows.sort((a, b) => {
+    const c = compare(b.power, a.power);
+    if (c !== 0) return c;
+    return ROSTER.enabledVendors.indexOf(a.vendor) - ROSTER.enabledVendors.indexOf(b.vendor);
+  });
+  return rows;
+}
+
+function resolveStamp(s, lineup, mvp, vendorsOwned) {
+  if (s.maxStage < 20 && s.generation <= 1) {
+    return {
+      id: 'rookie-slacker',
+      title: '刚装插件就开始摸鱼',
+      subtitle: '主会话 Agent 还没跑完第一轮，侧栏印钞机已经先转起来了。'
+    };
+  }
+  if ((s.models?.length || 0) >= ROSTER.models.length) {
+    return {
+      id: 'hex-warlord',
+      title: '六边形算力军阀',
+      subtitle: '十家厂商 60 个型号全员到齐，今天也是赛博包工头满编的一天。'
+    };
+  }
+  if (s.generation >= 6) {
+    return {
+      id: 'veteran-miner',
+      title: '电子包浆老矿工',
+      subtitle: `已经历 ${s.generation - 1} 次蒸馏重开，权重滚得比技术债还厚实。`
+    };
+  }
+  if (vendorsOwned >= 2 && mvp && mvp.shareRatio >= 0.65) {
+    return {
+      id: 'pure-blood',
+      title: `${mvp.vendorName} 纯血护城河验证员`,
+      subtitle: `一家独大吃下 ${mvp.sharePercentText} 算力，其余厂商工位围观。`
+    };
+  }
+  if (lineup.length >= 2) {
+    const pair = new Set([lineup[0].vendor, lineup[1].vendor]);
+    if (pair.has('claude') && pair.has('deepseek')) {
+      return {
+        id: 'dual-claude-deepseek',
+        title: '高配思考·低配搬砖精算师',
+        subtitle: 'Claude 负责架构与道德说教，DeepSeek 负责通宵批量写代码。'
+      };
+    }
+    if (pair.has('chatgpt') && pair.has('claude')) {
+      return {
+        id: 'dual-openai-claude',
+        title: '美系双旗舰钞能力包工头',
+        subtitle: '两边订阅卡一起刷，额度烧得比推关进度还让人清醒。'
+      };
+    }
+    if (pair.has('qwen') && pair.has('deepseek')) {
+      return {
+        id: 'dual-qwen-deepseek',
+        title: '开源权重本土双修党',
+        subtitle: '凌晨三点蹲开源权重，本地显卡风扇转成直升机也要把活干完。'
+      };
+    }
+    if (pair.has('gemini') && pair.has('claude')) {
+      return {
+        id: 'dual-gemini-claude',
+        title: '百万上下文精读缝合怪',
+        subtitle: '先用大窗口吞完整仓库，再拉着写长文补丁，主打一个全都要。'
+      };
+    }
+  }
+  if (vendorsOwned >= ROSTER.enabledVendors.length && mvp && mvp.shareRatio < 0.25) {
+    return {
+      id: 'water-balancer',
+      title: '赛博端水大师·哪家限流切哪家',
+      subtitle: '十家厂商雨露均沾，429 报错弹出来之前备胎已经无缝接管。'
+    };
+  }
+  return {
+    id: 'sidebar-foreman',
+    title: '侧边栏摸鱼总包工头',
+    subtitle: '看着 Agent 跑任务的间隙，把模型军团安排得明明白白。'
+  };
+}
+
+function buildQuotes(s, { boss, isBoss, title, mvp, slacker, stamp, counts, totalPowerText, incomeText }) {
+  const ev = currentEvent(s);
+  const lastEventId = s.seenEvents?.length ? s.seenEvents[s.seenEvents.length - 1] : null;
+  const lastEvent = ev || (lastEventId ? EVENTS.find(e => e.id === lastEventId) : null);
+  const nextBossStage = isBoss ? s.stage : Math.ceil(s.stage / 10) * 10;
+  const nextBoss = isBoss ? boss : bossInfo(nextBossStage);
+  const activeTasks = (s.tasks || []).filter(t => t.level > 0).length;
+
+  const lines = [];
+  if (isBoss && boss) {
+    lines.push(`正在第 ${s.stage} 关死磕 Boss「${boss.name}」——对方放狠话：「${boss.taunt}」`);
+  } else if (nextBoss) {
+    lines.push(`当前稳推第 ${s.stage} 关，前方第 ${nextBossStage} 关 Boss「${nextBoss.name}」已在热身：「${nextBoss.taunt}」`);
+  }
+
+  if (ev) {
+    lines.push(`刚撞上「${ev.name}」，${ev.desc}`);
+  } else if (lastEvent) {
+    lines.push(`最近吃瓜目击「${lastEvent.name}」：${lastEvent.bubble || lastEvent.desc}`);
+  } else {
+    lines.push(`今天服务器异常安静，十家厂商暂时没整活，全军都在老实敲键盘。`);
+  }
+
+  if (mvp && slacker) {
+    lines.push(`本局销冠 ${mvp.vendorName}（${mvp.topModelName}）扛走 ${mvp.sharePercentText} 输出；${slacker.vendorName} 仅贡献 ${slacker.sharePercentText}，建议查查工位监控。`);
+  } else if (mvp) {
+    lines.push(`🌱 全村独苗 ${mvp.vendorName}（${mvp.topModelName}）单枪匹马扛起 100% 算力，连个凑羁绊的搭子都没有。`);
+  } else {
+    lines.push(`军团目前还没开张，先从任务工厂印第一桶 Token 再说。`);
+  }
+
+  lines.push(`主会话 Agent 还在思考人生，我这边已悄悄传到第 ${s.generation} 代、最高打穿第 ${s.maxStage} 关（累计蒸馏 ${s.distillCount} 次）。`);
+  lines.push(`赛博假账单结算：累计印出 ${format(s.earned)} Token，当前秒产 +${incomeText}/s、军团总算力 ${totalPowerText}——幸好不用掏真美元。`);
+  lines.push(`挂着「${title.name}」头衔巡视流水线：${activeTasks}/20 项任务昼夜不停，已激活 ${counts.bondsActive} 组羁绊与 ${counts.combosActive} 组连携。`);
+  lines.push(`今日成分盖章【${stamp.title}】：${stamp.subtitle}`);
+  lines.push(`图鉴进度 ${counts.eventsSeen}/${counts.eventsTotal}、毕业里程碑 ${counts.milestonesUnlocked}/${counts.milestonesTotal}，等代码跑完测试刚好再来收一轮菜。`);
+
+  return lines;
+}
+
+/** Build a pure, immutable share-report view model from game state. */
+function buildShareReport(s, { roll = 0, preferredTitleId = null } = {}) {
+  const isBoss = isBossStage(s.stage);
+  const boss = bossInfo(s.stage);
+  const title = playerTitle(s, preferredTitleId);
+  const skills = activeSkills(s);
+  const milestones = unlockedMilestones(s);
+  const lineup = buildLineup(s);
+  const mvp = lineup.length > 0 ? lineup[0] : null;
+  const slacker = lineup.length >= 2 ? lineup[lineup.length - 1] : null;
+  const vendorsOwned = lineup.length;
+  const totalPowerText = format(totalPower(s));
+  const incomeText = format(income(s));
+  const counts = {
+    modelsOwned: s.models?.length || 0,
+    modelsTotal: ROSTER.models.length,
+    vendorsOwned,
+    vendorsTotal: ROSTER.enabledVendors.length,
+    combosActive: skills.combos.length,
+    combosTotal: SKILLS.combos.length,
+    bondsActive: skills.bonds.length,
+    bondsTotal: SKILLS.bonds.length,
+    eventsSeen: s.seenEvents?.length || 0,
+    eventsTotal: EVENTS.length,
+    milestonesUnlocked: milestones.length,
+    milestonesTotal: MILESTONES.length
+  };
+  const stamp = resolveStamp(s, lineup, mvp, vendorsOwned);
+  const quotes = buildQuotes(s, {
+    boss,
+    isBoss,
+    title,
+    mvp,
+    slacker,
+    stamp,
+    counts,
+    totalPowerText,
+    incomeText
+  });
+  const step = Number.isFinite(roll) ? Math.trunc(roll) : 0;
+  const quote = quotes[((step % quotes.length) + quotes.length) % quotes.length];
+
+  return {
+    generation: s.generation,
+    generationText: 'GEN ' + String(s.generation).padStart(3, '0'),
+    distillCount: Math.max(0, s.generation - 1),
+    stage: s.stage,
+    maxStage: s.maxStage,
+    isBoss,
+    boss,
+    title,
+    totalPowerText,
+    incomeText,
+    milestoneBonusText: formatMult(milestoneMultiplier(s)),
+    counts,
+    mvp,
+    slacker,
+    lineup,
+    stamp,
+    quotes,
+    quote
+  };
+}
+
+return {buildShareReport};
 })();
 __twmods["animation"] = (() => {
 /** Pure animation helpers; caller owns visibility and frame scheduling. */
@@ -928,23 +1471,503 @@ function createStore(storage) {
 
 return {SAVE_KEY,BACKUP_KEY,LOCK_KEY,SIGNAL_KEY,PREFS_KEY,createStore};
 })();
+__twmods["share-card"] = (() => {
+const {CATALOG,ROSTER} = __twmods["config"];
+const {drawFrame} = __twmods["animation"];
+const {format} = __twmods["amount"];
+
+const SHARE_CARD_WIDTH = 760;
+const SHARE_CARD_HEIGHT = 456;
+
+const VENDOR_COLORS = {
+  chatgpt:'#cfbbe9',deepseek:'#6ec5ff',claude:'#e3a06a',gemini:'#bc9df8',
+  qwen:'#8fabed',doubao:'#f2a7c3',glm:'#79d8c4',grok:'#d6d2c4',kimi:'#e9c17a',minimax:'#ff8a7a'
+};
+const VENDOR_SHORT = {
+  deepseek:'DS',chatgpt:'OA',claude:'CL',gemini:'GE',
+  qwen:'QW',doubao:'DB',glm:'GL',grok:'GK',kimi:'KM',minimax:'MM'
+};
+const FONT_SANS = "'PingFang SC','Heiti SC','Hiragino Sans GB',-apple-system,BlinkMacSystemFont,sans-serif";
+const FONT_MONO = "'SFMono-Regular',Menlo,Monaco,Consolas,monospace";
+
+function isDrawable(img) {
+  if (!img) return false;
+  if (img.complete === false) return false;
+  if (typeof img.naturalWidth === 'number' && img.naturalWidth <= 0) return false;
+  return true;
+}
+
+function lookupAsset(bag, key) {
+  if (!bag || !key) return null;
+  if (typeof bag.get === 'function') return bag.get(key) || null;
+  return bag[key] || null;
+}
+
+function truncateCanvasText(ctx, text, maxWidth) {
+  const raw = String(text ?? '');
+  if (!raw || maxWidth <= 0) return '';
+  if (ctx.measureText(raw).width <= maxWidth) return raw;
+  let out = raw;
+  while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) {
+    out = out.slice(0, -1);
+  }
+  return out + '…';
+}
+
+function wrapCanvasText(ctx, text, maxWidth, maxLines = 2) {
+  const raw = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (!raw || maxWidth <= 0 || maxLines <= 0) return [];
+  const lines = [];
+  let line = '';
+  for (const ch of raw) {
+    const next = line + ch;
+    if (ctx.measureText(next).width <= maxWidth) {
+      line = next;
+    } else {
+      if (lines.length === maxLines - 1) {
+        lines.push(truncateCanvasText(ctx, next, maxWidth));
+        return lines;
+      }
+      lines.push(line || ch);
+      line = line ? ch : '';
+    }
+  }
+  if (line) lines.push(line);
+  return lines.slice(0, maxLines);
+}
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
+function drawFallbackEmblem(ctx, x, y, r, vendor, accent) {
+  ctx.save();
+  ctx.fillStyle = '#1D2230';
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = accent;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `800 ${Math.round(r * 0.72)}px ${FONT_MONO}`;
+  ctx.fillText(VENDOR_SHORT[vendor] || 'AI', x, y + 1);
+  ctx.restore();
+}
+
+function drawSpotlightCard(ctx, box, opts) {
+  const { x, y, w, h } = box;
+  const { badge, subMetric, vendor, vendorName, bottomSub, accent, fill, charImg, logoImg, emptyText } = opts;
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  roundRectPath(ctx, x, y, w, h, 6);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = accent;
+  ctx.stroke();
+
+  // Header pill & metric
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = accent;
+  ctx.font = `800 11px ${FONT_SANS}`;
+  ctx.fillText(truncateCanvasText(ctx, badge, w - 20), x + 10, y + 20);
+
+  ctx.fillStyle = '#E9E3D6';
+  ctx.font = `600 10px ${FONT_SANS}`;
+  ctx.fillText(truncateCanvasText(ctx, subMetric, w - 20), x + 10, y + 36);
+
+  // Spotlight ellipse
+  const cx = x + w / 2;
+  const groundY = y + 136;
+  ctx.fillStyle = '#090B10';
+  ctx.beginPath();
+  ctx.ellipse(cx, groundY - 2, 42, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = accent + '55';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Pixel character or geometric fallback
+  const character = vendor ? CATALOG.characters.find(c => c.id === vendor) : null;
+  if (vendor && character && isDrawable(charImg)) {
+    const bounds = character.renderBounds || [0, 0, 192, 192];
+    const contentH = Math.max(1, bounds[3] - bounds[1]);
+    const targetH = 82;
+    const scaleC = targetH / contentH;
+    const originX = cx - ((bounds[0] + bounds[2]) / 2) * scaleC;
+    const originY = groundY - bounds[3] * scaleC;
+    ctx.imageSmoothingEnabled = false;
+    drawFrame(ctx, charImg, CATALOG, 0, originX + CATALOG.anchorPx[0] * scaleC, originY + CATALOG.anchorPx[1] * scaleC, scaleC);
+    ctx.imageSmoothingEnabled = true;
+  } else if (vendor) {
+    drawFallbackEmblem(ctx, cx, groundY - 44, 28, vendor, accent);
+  } else {
+    drawFallbackEmblem(ctx, cx, groundY - 44, 26, '', accent);
+  }
+
+  // Optional corner vendor logo
+  if (isDrawable(logoImg)) {
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    ctx.drawImage(logoImg, x + w - 26, y + 10, 16, 16);
+    ctx.restore();
+  }
+
+  // Bottom labels
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#F1EDE2';
+  ctx.font = `800 12px ${FONT_SANS}`;
+  ctx.fillText(truncateCanvasText(ctx, vendorName || emptyText || '虚位以待', w - 16), cx, y + h - 24);
+  ctx.fillStyle = '#B0ACA0';
+  ctx.font = `500 10px ${FONT_SANS}`;
+  ctx.fillText(truncateCanvasText(ctx, bottomSub || '', w - 16), cx, y + h - 9);
+  ctx.restore();
+}
+
+function drawStatTile(ctx, x, y, w, h, label, mainText, subText, accent, badgeText = '') {
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  roundRectPath(ctx, x, y, w, h, 5);
+  ctx.fillStyle = '#151820';
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#3A3D46';
+  ctx.stroke();
+
+  // Top accent bar
+  ctx.fillStyle = accent;
+  ctx.fillRect(x + 1, y + 1, w - 2, 3);
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#9AA4B2';
+  ctx.font = `700 10px ${FONT_SANS}`;
+  ctx.fillText(truncateCanvasText(ctx, label, w - 58), x + 11, y + 23);
+
+  if (badgeText) {
+    ctx.font = `800 9px ${FONT_MONO}`;
+    const bw = Math.min(46, ctx.measureText(badgeText).width + 10);
+    const bx = x + w - bw - 9;
+    roundRectPath(ctx, bx, y + 11, bw, 15, 2);
+    ctx.fillStyle = '#E74438';
+    ctx.fill();
+    ctx.fillStyle = '#FFF5F4';
+    ctx.textAlign = 'center';
+    ctx.fillText(badgeText, bx + bw / 2, y + 22);
+    ctx.textAlign = 'left';
+  }
+
+  ctx.fillStyle = '#F1EDE2';
+  ctx.font = `800 18px ${FONT_SANS}`;
+  ctx.fillText(truncateCanvasText(ctx, mainText, w - 20), x + 11, y + 60);
+
+  ctx.fillStyle = accent;
+  ctx.font = `600 10.5px ${FONT_SANS}`;
+  const subLines = wrapCanvasText(ctx, subText, w - 20, 2);
+  subLines.forEach((line, idx) => {
+    ctx.fillText(line, x + 11, y + 84 + idx * 15);
+  });
+  ctx.restore();
+}
+
+/** Render a crisp 2x cyber share card (760x456 CSS logical px) onto canvas. */
+function renderShareCard(canvas, report, assets = {}) {
+  if (!canvas || typeof canvas.getContext !== 'function') throw new TypeError('Invalid canvas');
+  const W = SHARE_CARD_WIDTH;
+  const H = SHARE_CARD_HEIGHT;
+  canvas.width = W * 2;
+  canvas.height = H * 2;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('2D context unavailable');
+
+  const charBag = assets?.characters || assets;
+  const logoBag = assets?.logos || null;
+
+  ctx.save();
+  if (typeof ctx.setTransform === 'function') ctx.setTransform(2, 0, 0, 2, 0, 0);
+  else if (typeof ctx.scale === 'function') ctx.scale(2, 2);
+  ctx.imageSmoothingEnabled = true;
+
+  // 1. Cyber Dark Ink Background + Grid
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0E0F14');
+  bg.addColorStop(1, '#141722');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = '#ffffff0a';
+  ctx.lineWidth = 1;
+  for (let gx = 0; gx < W; gx += 24) {
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+  }
+  for (let gy = 0; gy < H; gy += 24) {
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+  }
+
+  // Outer Manual Frame
+  ctx.strokeStyle = '#E9E3D6';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(6, 6, W - 12, H - 12);
+  ctx.strokeStyle = '#3A3D46';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(10, 10, W - 20, H - 20);
+
+  // 2. Top Bar: Brand + Gen/Title on left, tilted Stamp on right
+  ctx.fillStyle = '#4D6BFE';
+  roundRectPath(ctx, 22, 20, 108, 20, 3);
+  ctx.fill();
+  ctx.fillStyle = '#0E0F12';
+  ctx.font = `800 10.5px ${FONT_MONO}`;
+  ctx.textAlign = 'center';
+  ctx.fillText('TOKEN WAR v1.0', 76, 34);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#46E3D2';
+  ctx.font = `700 11px ${FONT_MONO}`;
+  ctx.fillText(`${report.generationText} · ${report.counts.modelsOwned}/${report.counts.modelsTotal} MODELS`, 138, 34);
+
+  ctx.fillStyle = '#F1EDE2';
+  ctx.font = `800 20px ${FONT_SANS}`;
+  const headline = `Gen.${report.generation} · ${report.title?.name || 'Prompt 实习生'}`;
+  ctx.fillText(truncateCanvasText(ctx, headline, 430), 22, 62);
+
+  ctx.fillStyle = '#B0ACA0';
+  ctx.font = `600 11px ${FONT_SANS}`;
+  ctx.fillText(
+    truncateCanvasText(ctx, `历史最高 Stage ${report.maxStage} · 已完成 ${report.distillCount} 次蒸馏 · 里程碑加成 ${report.milestoneBonusText}`, 430),
+    22,
+    80
+  );
+
+  // Tilted double-line stamp (-3deg)
+  ctx.save();
+  ctx.translate(604, 51);
+  ctx.rotate((-3 * Math.PI) / 180);
+  roundRectPath(ctx, -130, -30, 260, 60, 4);
+  ctx.fillStyle = '#221318';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#E74438';
+  ctx.stroke();
+  roundRectPath(ctx, -125, -25, 250, 50, 2);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#E9C17A';
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#FF8A7A';
+  ctx.font = `800 9px ${FONT_SANS}`;
+  ctx.fillText('◆ 包工头成分鉴定 ◆', 0, -11);
+  ctx.fillStyle = '#FFE0A3';
+  ctx.font = `800 13px ${FONT_SANS}`;
+  ctx.fillText(truncateCanvasText(ctx, report.stamp?.title || '侧边栏摸鱼总包工头', 234), 0, 7);
+  ctx.fillStyle = '#E4C3BD';
+  ctx.font = `500 9px ${FONT_SANS}`;
+  ctx.fillText(truncateCanvasText(ctx, report.stamp?.subtitle || '', 234), 0, 20);
+  ctx.restore();
+
+  // 3. Middle Left: 「工位公开处刑台」
+  ctx.save();
+  roundRectPath(ctx, 20, 94, 408, 260, 5);
+  ctx.fillStyle = '#12151D';
+  ctx.fill();
+  ctx.strokeStyle = '#3A3D46';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#E9E3D6';
+  ctx.font = `800 11.5px ${FONT_SANS}`;
+  ctx.fillText('工位公开处刑台', 32, 113);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#46E3D2';
+  ctx.font = `700 10.5px ${FONT_SANS}`;
+  ctx.fillText(`已集结 ${report.counts.vendorsOwned}/${report.counts.vendorsTotal} 大厂`, 416, 113);
+  ctx.restore();
+
+  const mvp = report.mvp;
+  const slacker = report.slacker;
+
+  drawSpotlightCard(ctx, { x: 30, y: 122, w: 188, h: 186 }, {
+    badge: '👑 头号牛马',
+    subMetric: mvp ? `扛下 ${mvp.sharePercentText} 脏活` : '军团待招募',
+    vendor: mvp?.vendor || '',
+    vendorName: mvp?.vendorName || '暂无模型',
+    bottomSub: mvp ? `${mvp.topModelName} · ${mvp.powerText}` : '先开启自动招募吧',
+    accent: '#E9C17A',
+    fill: '#1B1813',
+    charImg: mvp ? lookupAsset(charBag, mvp.vendor) : null,
+    logoImg: mvp ? lookupAsset(logoBag, mvp.vendor) : null,
+    emptyText: '暂无主力'
+  });
+
+  drawSpotlightCard(ctx, { x: 230, y: 122, w: 188, h: 186 }, slacker ? {
+    badge: '🐟 边缘气氛组',
+    subMetric: `出力 ${slacker.sharePercentText} · 围观喊666`,
+    vendor: slacker.vendor,
+    vendorName: slacker.vendorName,
+    bottomSub: `${slacker.topModelName} · ${slacker.powerText}`,
+    accent: '#46E3D2',
+    fill: '#131B22',
+    charImg: lookupAsset(charBag, slacker.vendor),
+    logoImg: lookupAsset(logoBag, slacker.vendor),
+  } : {
+    badge: '🌱 全村独苗',
+    subMetric: '单枪匹马踩缝纫机中',
+    vendor: '',
+    vendorName: mvp ? `${mvp.vendorName} 独撑全局` : '尚未开张',
+    bottomSub: mvp ? '再招 1 家即可开启拉踩' : '等待招募第一台模型',
+    accent: '#46E3D2',
+    fill: '#131B22',
+    charImg: null,
+    logoImg: null,
+    emptyText: '独苗模式'
+  });
+
+  // Mini lineup strip at bottom of stage box
+  ctx.save();
+  const stripX = 30, stripY = 316, stripW = 388, stripH = 28;
+  roundRectPath(ctx, stripX, stripY, stripW, stripH, 3);
+  ctx.fillStyle = '#0D1016';
+  ctx.fill();
+  ctx.strokeStyle = '#2A2E3A';
+  ctx.stroke();
+
+  const lineup = report.lineup || [];
+  if (lineup.length === 0) {
+    ctx.fillStyle = '#7F8694';
+    ctx.font = `600 10px ${FONT_SANS}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('暂无已集结厂商', stripX + stripW / 2, stripY + 18);
+  } else {
+    const gap = 4;
+    const chipW = Math.min(36, (stripW - 10 - gap * (lineup.length - 1)) / lineup.length);
+    lineup.slice(0, 10).forEach((row, idx) => {
+      const cx = stripX + 5 + idx * (chipW + gap);
+      const vc = VENDOR_COLORS[row.vendor] || '#E9E3D6';
+      roundRectPath(ctx, cx, stripY + 4, chipW, 20, 2);
+      ctx.fillStyle = '#181C26';
+      ctx.fill();
+      ctx.strokeStyle = vc;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = vc;
+      ctx.font = `800 8.5px ${FONT_MONO}`;
+      ctx.fillText(VENDOR_SHORT[row.vendor] || row.vendor.slice(0, 2).toUpperCase(), cx + chipW / 2, stripY + 17);
+    });
+  }
+  ctx.restore();
+
+  // 4. Middle Right: 4 Stat Cards
+  const c = report.counts;
+  drawStatTile(
+    ctx, 440, 94, 145, 125,
+    '当前推进',
+    `STAGE ${report.stage}`,
+    report.isBoss && report.boss ? `最高 Stage ${report.maxStage} · ${report.boss.name}` : `历史最高 Stage ${report.maxStage}`,
+    report.isBoss ? '#FF8A7A' : '#46E3D2',
+    report.isBoss ? 'BOSS' : ''
+  );
+  drawStatTile(
+    ctx, 595, 94, 145, 125,
+    '总算力 / 产出',
+    `${report.totalPowerText}`,
+    `每秒产出 +${report.incomeText}/s`,
+    '#4D6BFE'
+  );
+  drawStatTile(
+    ctx, 440, 229, 145, 125,
+    '军团构筑',
+    `${c.modelsOwned} / ${c.modelsTotal}`,
+    `羁绊 ${c.bondsActive}/${c.bondsTotal} · 连携 ${c.combosActive}/${c.combosTotal}`,
+    '#E9C17A'
+  );
+  drawStatTile(
+    ctx, 595, 229, 145, 125,
+    '图鉴与毕业',
+    `${c.eventsSeen} / ${c.eventsTotal}`,
+    `毕业里程碑 ${c.milestonesUnlocked}/${c.milestonesTotal} (${report.milestoneBonusText})`,
+    '#A5F0DF'
+  );
+
+  // 5. Bottom Quote Terminal Box + Footer Pill
+  ctx.save();
+  roundRectPath(ctx, 20, 364, 720, 54, 4);
+  ctx.fillStyle = '#12151C';
+  ctx.fill();
+  ctx.strokeStyle = '#3A3D46';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.fillStyle = '#46E3D2';
+  ctx.fillRect(21, 365, 4, 52);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#F1EDE2';
+  ctx.font = `600 11.5px ${FONT_SANS}`;
+  const quoteLines = wrapCanvasText(ctx, `💬 ${report.quote || ''}`, 690, 2);
+  quoteLines.forEach((line, i) => {
+    ctx.fillText(line, 34, quoteLines.length === 1 ? 395 : 386 + i * 18);
+  });
+
+  // Footer
+  ctx.fillStyle = '#9AA4B2';
+  ctx.font = `600 10px ${FONT_SANS}`;
+  ctx.fillText('Token War v1.0 · DSH 侧边栏摸鱼小游戏', 22, 437);
+
+  ctx.font = `700 9.5px ${FONT_MONO}`;
+  const pkgLabel = 'dsh-plugin-token-war';
+  const pw = ctx.measureText(pkgLabel).width + 16;
+  roundRectPath(ctx, W - 20 - pw, 424, pw, 18, 9);
+  ctx.fillStyle = '#1B1F2B';
+  ctx.fill();
+  ctx.strokeStyle = '#4D6BFE';
+  ctx.stroke();
+  ctx.fillStyle = '#DCE3FF';
+  ctx.textAlign = 'center';
+  ctx.fillText(pkgLabel, W - 20 - pw / 2, 436);
+  ctx.restore();
+
+  ctx.restore();
+  return canvas;
+}
+
+return {SHARE_CARD_WIDTH,SHARE_CARD_HEIGHT,truncateCanvasText,wrapCanvasText,renderShareCard};
+})();
 __twmods["ui"] = (() => {
 const {amount,format,ratio,compare,scale} = __twmods["amount"];
 const {TASKS,ROSTER,EVENTS,CHATTER,CATALOG,SKILLS} = __twmods["config"];
-const {createGame,advance,enemyHP,totalPower,vendorPowers,income,taskCost,taskReward,trainingCost,buyTask,buyModel,buyTraining,weightMultiplier,distillGain,canDistill,distill,currentEvent,eventVendorMultiplier,playerTitle,unlockedTitles,TITLE_COUNT,activeSkills,makeSave,readSave,offlineElapsed,GAME_VERSION} = __twmods["game"];
+const {createGame,advance,enemyHP,totalPower,vendorPowers,income,taskCost,taskReward,trainingCost,buyTask,buyModel,buyTraining,weightMultiplier,distillGain,canDistill,distill,currentEvent,eventVendorMultiplier,playerTitle,unlockedTitles,TITLE_COUNT,activeSkills,bossInfo,MILESTONES,unlockedMilestones,milestoneMultiplier,makeSave,readSave,offlineElapsed,GAME_VERSION} = __twmods["game"];
 const {selectFrame,drawFrame} = __twmods["animation"];
 const {VENDOR_LOGOS} = __twmods["logos"];
 const {resolveClip} = __twmods["playback"];
+const {buildShareReport} = __twmods["report"];
+const {renderShareCard,SHARE_CARD_WIDTH,SHARE_CARD_HEIGHT} = __twmods["share-card"];
 const {createStore,SAVE_KEY,LOCK_KEY,SIGNAL_KEY,PREFS_KEY} = __twmods["storage"];
 
 const STAGE_TARGETS=[
   'TODO.md','FIXME_别删.ts','祖传代码_谁动背锅.js','429_RateLimit.log','需求_最终版_改8.docx','临时方案_2024.py','上下文溢出.err','把按钮左移2px.issue',
   '画13个鸡蛋_实测14个.png','雷霆大思考_3h_路径错.log','露豆脚_忘删末尾提示.md','Vibe债_重写整个模块.diff','429_难道要手写代码.err','输入法弹出三个AI.ui','又被截图了_注意保密.png','细说梁子小号.chat','首先我不是串子.txt','打游戏被拍_气晕.jpg'
 ];
-const BOSS_TARGETS=[
-  'FINAL_v9_真最终版.md','PR_3000行_求LGTM.diff','周五17点热修.sh','CUDA_OOM_现场.dump','老板临时加的小需求.md','ANT_破发_$81.91.chart',
-  '黎曼猜想_1737万行.lean','Dario_两米长手机小作文.txt','GPT6.2_计费Bug_+40%.patch','13个鸡蛋_终极计数考.png','VibeCoding_五年技术债.git','梁文锋_380磅真照.raw'
-];
+const GH_REPO_URL='https://github.com/JJJACKsong/dsh-plugin-token-war';
+const GH_MEME_ISSUE_URL='https://github.com/JJJACKsong/dsh-plugin-token-war/issues/new?template=meme-event.yml';
 const VENDOR_LABELS={chatgpt:'OpenAI',deepseek:'DeepSeek',claude:'Anthropic',gemini:'Google',qwen:'Qwen',doubao:'Doubao',glm:'Zhipu',grok:'xAI',kimi:'Moonshot',minimax:'MiniMax'};
 const VENDOR_SHORT={deepseek:'DS',chatgpt:'OA',claude:'CL',gemini:'GE',qwen:'QW',doubao:'DB',glm:'GL',grok:'GK',kimi:'KM',minimax:'MM'};
 const VENDOR_COLORS={chatgpt:'#cfbbe9',deepseek:'#6ec5ff',claude:'#e3a06a',gemini:'#bc9df8',qwen:'#8fabed',doubao:'#f2a7c3',glm:'#79d8c4',grok:'#d6d2c4',kimi:'#e9c17a',minimax:'#ff8a7a'};
@@ -971,7 +1994,8 @@ const HELP_PAGES=[
   '<p><b>这是什么。</b>Token War 是等待 Agent 时打发时间的小游戏：任务自动循环产出 Token，自动投资任务、招募模型、训练军团并推关。默认全自动，不需要持续操作；点数几下的手动介入也随时可以。</p><p><b>为什么收益和画面无关。</b>Token、关卡、事件与蒸馏只由存档状态和经过的时间决定，画面帧率只影响绘制。切走面板或把页面放到后台后，本插件会停止绘制与经济定时器；回来时按同一套规则补算离开期间的成长（一次最多结算 30 天）。</p>',
   '<p><b>暂停与结算。</b>「暂停」暂停的是游戏时间，不是画面：暂停期间不产出也不推关。暂停状态会存档，刷新或切回面板后保持。</p><p><b>蒸馏。</b>蒸馏重置本代 Token、任务等级、关卡与本代训练，永久保留已招募模型、任务解锁、累计权重和世代编号，下一代从更强起点开始。自动蒸馏会先用有界试算确认收益再决定重启；手动蒸馏需要二次确认。</p>',
   '<p><b>存档。</b>进度只写本机 localStorage，每 10 秒、隐藏页面和关键操作时保存；多窗口时只有一个窗口可写，其他窗口只读，关闭写者后自动接管。切换入口（独立 HTML / DSH 面板）时用「导出存档 / 导入存档」转移进度。</p><p><b>隐私。</b>纯本地运行：不读取会话或工作区，不调用模型或付费 API，不发送网络请求，也不设置遥测。</p>',
-  '<p><b>羁绊、连携与图鉴。</b>同厂商同系列模型凑齐 2 个以上激活「羁绊」，跨厂商凑齐特定组合激活「连携」；可在底部的「羁绊」「连携」标签查看已激活加成与未解锁提示，在右上角「存档/设置 → 图鉴」查阅已目击和未目击的厂商事件。</p><p><b>头衔与战场互动。</b>在「蒸馏与传承」点击当前头衔标签可切换已解锁的成就头衔；点击战场上的人物可触发吐槽气泡，点击「模型军团」底部的厂商缩写条可快速跳转对应厂商。</p>'
+  '<p><b>羁绊、连携与图鉴。</b>同厂商同系列模型凑齐 2 个以上激活「羁绊」，跨厂商凑齐特定组合激活「连携」；可在底部的「羁绊」「连携」标签查看已激活加成与未解锁提示，在右上角「存档/设置 → 图鉴」查阅已目击和未目击的厂商事件。</p><p><b>头衔、战报与战场互动。</b>在「蒸馏与传承」点击当前头衔标签可切换已解锁的成就头衔；点击顶部「📸 战报」可生成高清 PNG 战报梗图卡；点击战场角色可触发吐槽气泡。</p>',
+  `<p><b>社区共创与开源仓库。</b>Token War 为纯本地免费开源的社区戏仿整活插件，非商业作品、与各厂商无官方关联。集齐 5 项「毕业里程碑」（十厂会师、满编 60 模型、图鉴 35/70、累计 5 次蒸馏）可解锁对应永久算力倍率与荣耀头衔。</p><p><b>投喂新梗与致谢。</b>欢迎在 <a href="${GH_REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub 仓库</a> Star 或通过 <a href="${GH_MEME_ISSUE_URL}" target="_blank" rel="noopener noreferrer">新梗投稿模板</a> 提交 AI 圈趣闻；被采纳的事件会在图鉴卡片与要闻中永久署名 <b>@你的ID</b>。感谢所有社区梗源与测试贡献者。</p>`
 ];
 
 /** One mount owns all game work; dispose/visibility fully stop scheduling. No remote calls. */
@@ -993,7 +2017,8 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
   let s=createGame(),wall=Date.now(),held=false,disposed=false,acquiring=false,releaseWeb=null;
   let visible=true,intersecting=true,catching=false,epoch=0,tabW='distill',sideTab='distill',lastRenderedStage=1;
   let taskPage=0,taskRows=6,armyPage=0,armyRows=5;
-  let drawerOpen=false,drawerTab='save',logPage=0,helpPage=0,eventPage=0,lastLogKey='',lastBondsKey=null,lastCombosKey=null,lastEventCodexKey=null;
+  let drawerOpen=false,drawerTab='save',logPage=0,helpPage=0,eventPage=0,lastLogKey='',lastBondsKey=null,lastCombosKey=null,lastEventCodexKey=null,lastMilestoneKey=null;
+  let shareOpen=false,shareRoll=0;
   let chatter=null,nextChatterAt=performance.now()+9000;
   const lastChatterIdx={};
   let lastDrawnChars=[];
@@ -1011,7 +2036,7 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
   let drawTimer=0,raf=0,logicTimer=0,catchTimer=0,lastSave=0,frameCounter=0,logicCounter=0,drawMs=0,drawMax=0;
   let animationTime=0,lastDrawAt=0,lastLease=0;
   let fps=win.matchMedia?.('(prefers-reduced-motion: reduce)').matches?6:12;
-  const images=new Map(),loadPromises=new Map();
+  const images=new Map(),loadPromises=new Map(),logoImages=new Map(),logoPromises=new Map();
   let requestConfirm=null,pendingImport=null,storageWarning='';
   const renderStats={drawCount:0,logicCount:0,active:false,owner:false,catching:false,loadedAtlases:0,meanDrawMs:0,maxDrawMs:0};
   const taskRowsHtml=TASKS.map((q,i)=>`<div class="tw-task-row" data-task="${i}" data-testid="task-row" hidden><span class="tw-task-num">${String(i+1).padStart(2,'0')}</span><span class="tw-task-name" data-field="name" title="${esc(q.name)}">${esc(q.name)}</span><span class="tw-task-lv" data-field="level">待启动</span><span class="tw-task-bar" title="本周期进度"><i data-field="progress"></i></span><span class="tw-task-reward"><b data-field="reward">0</b><small>/${q.periodMs/1000}s</small></span><button class="tw-up" data-upgrade="${i}" title="升级"><span data-field="verb">启动</span><span data-field="cost">0</span></button></div>`).join('');
@@ -1025,6 +2050,7 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
       <div class="tw-metric tw-metric-sm tw-metric-stage"><span class="tw-metric-label">关卡</span><strong class="tw-metric-value" data-value="stage" data-testid="stage-value">1</strong><span class="tw-stage-track" title="当前关卡进度"><i data-field="stageProgress"></i></span></div>
       <div class="tw-status-actions">
         <span class="tw-run" data-role="status" data-state="running"><i class="tw-dot"></i><span data-role="statusText">自动运行</span></span>
+        <button class="tw-btn-share" data-testid="share-report-btn" data-action="share-report" title="生成本代战报梗图卡">📸 战报</button>
         <button data-testid="run-toggle" data-action="pause" title="暂停 / 继续游戏时间">暂停</button>
         <button class="tw-btn-log" data-action="drawer" data-drawer="log" title="运行记录">记录</button>
         <button data-action="drawer" data-drawer="save" title="存档、设置与帮助">存档/设置</button>
@@ -1058,9 +2084,10 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
             <div class="tw-gen-line"><span class="tw-gen" data-value="gen">GEN 001</span><span class="tw-chip" data-value="multiplier">×1</span><button type="button" class="tw-chip tw-rank" data-value="rank" data-role="rankChip" data-action="cycle-title">Prompt 实习生</button></div>
             <div class="tw-kv-row"><div class="tw-kv-cell"><span>累计权重</span><b data-value="weights">0</b></div><div class="tw-kv-cell"><span>本次可获</span><b data-value="gain">+0</b></div><div class="tw-kv-cell"><span>本代训练</span><b data-value="training">Lv.0</b></div></div>
             <div class="tw-kv-row"><div class="tw-kv-cell"><span>本代最高</span><b data-value="runMaxStage">0</b></div><div class="tw-kv-cell"><span>已蒸馏</span><b data-value="distillCount">0 次</b></div><div class="tw-kv-cell"><span>累计产出</span><b data-value="earned">0</b></div></div>
+            <div class="tw-milestones" data-role="milestoneList"></div>
             <p class="tw-hint" data-value="distillHint">第 40 关起开放 · 本代至少运行 30 秒</p>
             <p class="tw-hint tw-distill-desc">蒸馏重置本代 Token、任务等级、关卡与本代训练；永久保留已招募模型、任务解锁、累计权重与世代编号。</p>
-            <div class="tw-distill-actions"><label class="tw-toggle"><input type="checkbox" data-control="distill" data-testid="distill-auto-toggle" checked>自动蒸馏</label><button class="primary" data-action="distill" title="重置本代经济，保留模型与任务解锁">蒸馏到下一代</button></div>
+            <div class="tw-distill-actions"><label class="tw-toggle"><input type="checkbox" data-control="distill" data-testid="distill-auto-toggle" checked>自动蒸馏</label><button data-action="share-report" data-testid="distill-share-btn" title="打开战报梗图卡预览">📸 生成本代战报卡</button><button class="primary" data-action="distill" title="重置本代经济，保留模型与任务解锁">蒸馏到下一代</button></div>
             <div class="tw-distill-note">
               <div class="tw-side-line"><span class="tw-side-key">本代</span><span class="tw-side-text" data-value="runDuration">—</span><span class="tw-side-meta" data-value="nextEventHint">—</span></div>
               <div class="tw-side-line"><span class="tw-side-key">最近</span><span class="tw-side-text" data-value="lastLog">—</span></div>
@@ -1106,18 +2133,35 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
           </div>
           <div class="tw-drawer-pane" data-drawer-pane="help" hidden>
             <div class="tw-help-text" data-role="helpText"></div>
-            <div class="tw-pager tw-pager-right"><button data-help-page="prev" title="上一页">‹</button><span class="tw-page-info" data-value="helpPageInfo">1 / 4</span><button data-help-page="next" title="下一页">›</button></div>
+            <div class="tw-pager tw-pager-right"><button data-help-page="prev" title="上一页">‹</button><span class="tw-page-info" data-value="helpPageInfo">1 / 5</span><button data-help-page="next" title="下一页">›</button></div>
           </div>
           <div class="tw-drawer-pane" data-drawer-pane="log" hidden>
             <div class="tw-log-list" data-role="logList"></div>
             <div class="tw-pager tw-pager-right"><button data-log-page="prev" title="上一页">‹</button><span class="tw-page-info" data-value="logPageInfo">1 / 1</span><button data-log-page="next" title="下一页">›</button></div>
           </div>
           <div class="tw-drawer-pane" data-drawer-pane="events" hidden>
+            <div class="tw-contrib-banner"><span>欢迎提交 AI 圈新梗，采纳后图鉴卡片永久署名 @你的ID</span><a class="tw-contrib-btn" href="${GH_MEME_ISSUE_URL}" target="_blank" rel="noopener noreferrer">💡 去 GitHub 投喂新梗</a></div>
             <div class="tw-codex-head"><span>厂商事件图鉴</span><b data-value="eventCodexCount">已目击 0 / ${EVENTS.length} 个事件</b></div>
             <div class="tw-event-list" data-role="eventList"></div>
             <div class="tw-pager tw-pager-right"><button data-event-page="prev" title="上一页">‹</button><span class="tw-page-info" data-value="eventPageInfo">1 / 1</span><button data-event-page="next" title="下一页">›</button></div>
           </div>
         </div>
+      </div>
+    </div>
+    <div class="tw-modal tw-share-modal" data-role="shareModal" data-testid="share-modal" role="dialog" aria-modal="true" aria-labelledby="tw-share-title" hidden>
+      <div class="tw-modal-box tw-share-box">
+        <div class="tw-share-head">
+          <div><div class="tw-note-title">SHARE REPORT · @2X PNG</div><h3 id="tw-share-title">军团战报梗图卡</h3></div>
+          <button class="small" data-action="close-share" data-testid="share-close" title="关闭 (Esc)" aria-label="关闭">×</button>
+        </div>
+        <div class="tw-share-stage"><canvas class="tw-share-canvas" data-role="shareCanvas" width="${SHARE_CARD_WIDTH*2}" height="${SHARE_CARD_HEIGHT*2}"></canvas></div>
+        <p class="tw-share-feedback" data-role="shareFeedback" hidden></p>
+        <div class="tw-share-actions">
+          <button data-action="share-roll" data-testid="share-roll">🎲 换句嘴替 (1/8)</button>
+          <button class="primary" data-action="share-copy" data-testid="share-copy">📋 复制图片</button>
+          <button data-action="share-download" data-testid="share-download">💾 下载 PNG</button>
+        </div>
+        <div class="tw-share-foot"><a class="tw-share-link" href="${GH_REPO_URL}" target="_blank" rel="noopener noreferrer">⭐ 觉得有意思？去 GitHub 点星或投喂新梗</a></div>
       </div>
     </div>
     <div class="tw-modal" data-role="confirm" data-testid="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="tw-dialog-title" hidden><div class="tw-modal-box"><h3 id="tw-dialog-title"></h3><p data-role="confirmText"></p><div class="tw-modal-actions"><button data-action="cancel" data-testid="confirm-cancel">取消</button><button class="primary" data-action="confirm" data-testid="confirm-ok">确认</button></div></div></div>
@@ -1134,8 +2178,9 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
     battle:$('.tw-battlefield'),newsText:$('[data-role=newsText]'),tasksPanel:$('[data-role=tasksPanel]'),sideCol:$('[data-role=sideCol]'),sideTabs:$('[data-role=sideTabs]'),mobileTabs:$('[data-role=mobileTabs]'),bondsPanel:$('[data-role=bondsPanel]'),combosPanel:$('[data-role=combosPanel]'),bondsList:$('[data-role=bondsList]'),combosList:$('[data-role=combosList]'),bondsSummary:$('[data-role=bondsSummary]'),combosSummary:$('[data-role=combosSummary]'),
     taskList:$('[data-role=taskList]'),nextTask:$('[data-role=nextTask]'),taskPrev:$('[data-testid=task-page-prev]'),taskNext:$('[data-testid=task-page-next]'),multBtn:$('[data-testid=buy-mult]'),
     armyPanel:$('[data-role=armyPanel]'),armySummary:$('[data-testid=army-summary]'),armyBody:$('[data-role=armyBody]'),armyList:$('[data-role=armyList]'),armyLogo:$('[data-role=armyLogo]'),armyGroup:$('[data-role=armyGroup]'),armyGroupName:$('[data-role=armyGroupName]'),armyGroupMeta:$('[data-role=armyGroupMeta]'),vendorJump:$('[data-role=vendorJump]'),armyPrev:$('[data-testid=army-page-prev]'),armyNext:$('[data-testid=army-page-next]'),trainBtn:$('[data-action=train]'),
-    distillPanel:$('[data-role=distillPanel]'),distillSummary:$('[data-testid=distill-summary]'),distillBody:$('[data-role=distillBody]'),distillBtn:$('[data-action=distill]'),rankChip:$('[data-role=rankChip]'),
+    distillPanel:$('[data-role=distillPanel]'),distillSummary:$('[data-testid=distill-summary]'),distillBody:$('[data-role=distillBody]'),distillBtn:$('[data-action=distill]'),rankChip:$('[data-role=rankChip]'),milestoneList:$('[data-role=milestoneList]'),
     backdrop:$('[data-role=drawerBackdrop]'),drawerTabs:$('[data-role=drawerTabs]'),helpText:$('[data-role=helpText]'),logList:$('[data-role=logList]'),logPrev:$('[data-log-page=prev]'),logNext:$('[data-log-page=next]'),eventList:$('[data-role=eventList]'),eventPrev:$('[data-event-page=prev]'),eventNext:$('[data-event-page=next]'),
+    shareModal:$('[data-role=shareModal]'),shareCanvas:$('[data-role=shareCanvas]'),shareFeedback:$('[data-role=shareFeedback]'),shareRollBtn:$('[data-testid=share-roll]'),
     confirm:$('[data-role=confirm]'),dialogTitle:$('#tw-dialog-title'),confirmText:$('[data-role=confirmText]'),
     catchup:$('[data-role=catchup]'),catchupText:$('[data-role=catchupText]'),takeover:$('[data-role=takeover]'),qualityBtn:$('[data-testid=quality-toggle]'),stageProgress:$('[data-field=stageProgress]')
   };
@@ -1168,8 +2213,92 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
     if(images.has(id)||loadPromises.has(id))return;
     const data=assetData[id];if(!data){showNotice('角色图集缺失：'+id);return;}
     const img=new win.Image();
-    const promise=new Promise(resolve=>{img.onload=()=>{if(!disposed){images.set(id,img);renderStats.loadedAtlases=images.size;if(visible)draw(performance.now());}resolve();};img.onerror=()=>{showNotice('角色图集读取失败：'+id);resolve();};});
+    const promise=new Promise(resolve=>{img.onload=()=>{if(!disposed){images.set(id,img);renderStats.loadedAtlases=images.size;if(visible)draw(performance.now());if(shareOpen)renderSharePreview();}resolve();};img.onerror=()=>{showNotice('角色图集读取失败：'+id);resolve();};});
     loadPromises.set(id,promise);img.src=data;
+  }
+  function loadLogo(id){
+    if(logoImages.has(id)||logoPromises.has(id))return;
+    const data=VENDOR_LOGOS[id];if(!data)return;
+    const img=new win.Image();
+    const promise=new Promise(resolve=>{img.onload=()=>{if(!disposed){logoImages.set(id,img);if(shareOpen)renderSharePreview();}resolve();};img.onerror=()=>resolve();});
+    logoPromises.set(id,promise);img.src=data;
+  }
+  function setShareFeedback(msg){
+    if(!UI.shareFeedback)return;
+    UI.shareFeedback.hidden=!msg;
+    UI.shareFeedback.textContent=msg||'';
+  }
+  function renderSharePreview(){
+    if(!shareOpen||!UI.shareCanvas)return null;
+    const report=buildShareReport(s,{roll:shareRoll,preferredTitleId:prefs.titleId});
+    for(const row of report.lineup){loadCharacter(row.vendor);loadLogo(row.vendor);}
+    renderShareCard(UI.shareCanvas,report,{characters:images,logos:logoImages});
+    if(UI.shareRollBtn){
+      const total=Math.max(1,report.quotes.length);
+      const idx=((shareRoll%total)+total)%total+1;
+      UI.shareRollBtn.textContent=`🎲 换句嘴替 (${idx}/${total})`;
+    }
+    return report;
+  }
+  function openShareModal(){
+    shareOpen=true;
+    setShareFeedback('');
+    if(UI.shareModal)UI.shareModal.hidden=false;
+    renderSharePreview();
+  }
+  function closeShareModal(){
+    shareOpen=false;
+    setShareFeedback('');
+    if(UI.shareModal)UI.shareModal.hidden=true;
+  }
+  function canvasToPngBlob(el){
+    return new Promise((resolve,reject)=>{
+      if(typeof el.toBlob==='function'){
+        el.toBlob(blob=>blob?resolve(blob):reject(Error('PNG 生成失败')),'image/png');
+        return;
+      }
+      reject(Error('当前环境不支持导出 PNG'));
+    });
+  }
+  function downloadBlob(blob,filename){
+    const url=win.URL.createObjectURL(blob);
+    const a=doc.createElement('a');
+    a.href=url;a.download=filename;a.click();
+    win.setTimeout(()=>win.URL.revokeObjectURL(url),1000);
+  }
+  async function downloadSharePng(){
+    const report=renderSharePreview()||buildShareReport(s,{roll:shareRoll,preferredTitleId:prefs.titleId});
+    const filename=`token-war-gen${report.generation}-stage${report.stage}.png`;
+    try{
+      const blob=await canvasToPngBlob(UI.shareCanvas);
+      downloadBlob(blob,filename);
+      setShareFeedback(`已下载 ${filename}`);
+    }catch(err){
+      try{
+        const url=UI.shareCanvas.toDataURL('image/png');
+        const a=doc.createElement('a');a.href=url;a.download=filename;a.click();
+        setShareFeedback(`已下载 ${filename}`);
+      }catch{setShareFeedback(err.message||'下载失败');}
+    }
+  }
+  async function copySharePng(){
+    const report=renderSharePreview()||buildShareReport(s,{roll:shareRoll,preferredTitleId:prefs.titleId});
+    const filename=`token-war-gen${report.generation}-stage${report.stage}.png`;
+    let blob=null;
+    try{blob=await canvasToPngBlob(UI.shareCanvas);}catch(err){setShareFeedback(err.message||'复制失败');return;}
+    try{
+      if(win.navigator?.clipboard?.write&&typeof win.ClipboardItem==='function'){
+        await win.navigator.clipboard.write([new win.ClipboardItem({'image/png':blob})]);
+        setShareFeedback('已复制高清战报图到剪贴板！');
+        return;
+      }
+    }catch{}
+    try{
+      downloadBlob(blob,filename);
+      setShareFeedback('当前环境不支持直接复制图片，已自动下载 PNG');
+    }catch{
+      setShareFeedback('当前环境不支持直接复制图片，请点击「下载 PNG」');
+    }
   }
   function draw(now){
     if(disposed||!visible||!ctx||!cssW||!cssH)return;
@@ -1317,8 +2446,8 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
     });
     // 顶部敌人状态条：不占角色横向空间
     const hp=Math.max(0,Math.min(1,ratio(s.hp,enemyHP(s.stage))));
-    const boss=s.stage%10===0;
-    const targetName=boss?BOSS_TARGETS[(Math.floor(s.stage/10)-1)%BOSS_TARGETS.length]:STAGE_TARGETS[(s.stage-1)%STAGE_TARGETS.length];
+    const boss=bossInfo(s.stage);
+    const targetName=boss?`BOSS · ${boss.name}`:STAGE_TARGETS[(s.stage-1)%STAGE_TARGETS.length];
     const statusText=`${targetName} · 剩余 ${Math.round(hp*100)}% · STAGE ${s.stage}`;
     ctx.save();ctx.textAlign='center';ctx.font="600 9px 'PingFang SC','Heiti SC',system-ui,sans-serif";
     const statusW=Math.min(W-20,Math.ceil(ctx.measureText(statusText).width)+16),statusH=20;
@@ -1330,6 +2459,18 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
     // 敌人工作量条：让“还剩多少”一眼可读
     ctx.fillStyle='#14272A';ctx.fillRect(statusX,statusY+statusH+3,statusW,3);
     ctx.fillStyle=hp<.3?'#E74438':'#46E3D2';ctx.fillRect(statusX,statusY+statusH+3,Math.max(1,statusW*hp),3);
+    if(boss&&boss.taunt&&H>=120){
+      ctx.save();
+      ctx.font="600 8.5px 'PingFang SC','Heiti SC',system-ui,sans-serif";
+      const tauntRaw=`「${boss.taunt}」`;
+      const tauntW=Math.min(W-16,Math.max(statusW,Math.ceil(ctx.measureText(tauntRaw).width)+14));
+      const tauntX=Math.round(W-tauntW-8),tauntY=statusY+statusH+8;
+      ctx.fillStyle='#1B1113E0';ctx.fillRect(tauntX,tauntY,tauntW,15);
+      ctx.fillStyle='#E74438';ctx.fillRect(tauntX,tauntY,2,15);
+      ctx.fillStyle='#FFB0A4';ctx.textAlign='right';
+      ctx.fillText(fitText(tauntRaw,tauntW-10),tauntX+tauntW-6,tauntY+11);
+      ctx.restore();
+    }
     // 角色向 TODO 状态条发射的小型攻击火花
     if(held&&!s.paused&&chars.length){
       const shooter=chars[Math.floor(animationTime/420)%chars.length];
@@ -1520,10 +2661,24 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
     set('distillHint',can?'自动系统会先试算恢复速度，再决定是否蒸馏。':'第 40 关起开放 · 本代至少运行 30 秒');
     UI.distillBtn.disabled=!held||catching||!can;
     UI.distillBtn.title=can?'蒸馏到下一代：重置本代经济，保留模型与任务解锁':'当前还不能蒸馏';
+    const msUnlocked=unlockedMilestones(s);
+    const msIds=new Set(msUnlocked.map(m=>m.id));
+    const msMult=milestoneMultiplier(s);
+    const msKey=`${msUnlocked.length}:${[...msIds].join(',')}`;
+    if(UI.milestoneList&&msKey!==lastMilestoneKey){
+      lastMilestoneKey=msKey;
+      const multTextMs='×'+Number(msMult.toFixed(2));
+      const chips=MILESTONES.map(m=>{
+        const done=msIds.has(m.id);
+        return `<span class="tw-ms-chip" data-done="${done}" title="${esc(m.desc)}（算力 ×${m.multiplier}）">${done?'✓':'○'} ${esc(m.name)} <em>×${m.multiplier}</em></span>`;
+      }).join('');
+      UI.milestoneList.innerHTML=`<div class="tw-milestones-head"><span>1.0 毕业里程碑</span><b>${msUnlocked.length}/${MILESTONES.length} · 总算力 ${multTextMs}</b></div><div class="tw-milestone-grid">${chips}</div>`;
+    }
     for(const c of root.querySelectorAll('[data-control]')){const isDistill=c.dataset.control.indexOf('distill')>=0;const want=isDistill?s.autoDistill:s.auto;if(c.checked!==want)c.checked=want;c.disabled=!held;}
     if(UI.qualityBtn)UI.qualityBtn.textContent=`${fps} FPS · ${fps===24?'流畅':'节能'}`;
     // 通知行 / 右列厂商动态与最近记录 / 底栏
     const evLeft=ev?Math.max(0,Math.ceil((s.event.until-s.time)/1000)):0;
+    const bossNow=bossInfo(s.stage);
     let newsText;
     if(ev){
       const prefix=ev.vendor==='all'?'全网':(VENDOR_LABELS[ev.vendor]||ev.vendor);
@@ -1532,12 +2687,15 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
         : ev.vendorPower
           ? (ev.effects||[]).join(' · ')
           : `算力 ×${ev.powerMultiplier} · 收益 ×${ev.incomeMultiplier}`;
-      newsText=`${prefix}「${ev.name}」 · ${eff} · 剩余 ${evLeft} 秒`;
+      const contrib=ev.contributor?` · 梗源 @${ev.contributor}`:'';
+      newsText=`${prefix}「${ev.name}」 · ${eff}${contrib} · 剩余 ${evLeft} 秒`;
+    }else if(bossNow){
+      newsText=`Boss「${bossNow.name}」挑衅：${bossNow.taunt} · 下一事件约 ${Math.max(0,Math.ceil((s.nextEventAt-s.time)/1000))} 秒后`;
     }else{
       newsText=`暂无厂商事件 · 军团正在自动推进 · 下一事件约 ${Math.max(0,Math.ceil((s.nextEventAt-s.time)/1000))} 秒后`;
     }
     if(UI.newsText&&UI.newsText.textContent!==newsText)UI.newsText.textContent=newsText;
-    if(UI.newsText)UI.newsText.title=ev?.desc||newsText;
+    if(UI.newsText)UI.newsText.title=ev?.desc||(bossNow?`${bossNow.name}：${bossNow.taunt}`:newsText);
     const railText=!held?'只读页面 · 另一页面正在运行':s.paused?'已暂停 · 游戏计时冻结':s.lastAction?`自动运行中 · ${s.lastAction}`:`自动运行中 · 收益 +${format(incomeValue)}/s · 军团正在自动推进`;
     if(UI.eventText.textContent!==railText)UI.eventText.textContent=railText;
     const nextEventSec=Math.max(0,Math.ceil((s.nextEventAt-s.time)/1000));
@@ -1634,7 +2792,8 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
         const vc=ev.vendor==='all'?'var(--primary)':(VENDOR_COLORS[ev.vendor]||'var(--edge)');
         if(!seen.has(ev.id))return `<div class="tw-event-row tw-event-locked"><span class="tw-event-badge" style="--vc:${vc}">${esc(vLabel)}</span><span class="tw-event-locked-text">尚未目击 · ${esc(vLabel)} 事件</span></div>`;
         const eff=(ev.effects&&ev.effects.length)?ev.effects.join(' · '):`算力 ×${ev.powerMultiplier??1} · 收益 ×${ev.incomeMultiplier??1}`;
-        return `<div class="tw-event-row"><div class="tw-event-row-head"><span class="tw-event-badge" style="--vc:${vc}">${esc(vLabel)}</span><b>${esc(ev.name)}</b><span class="tw-event-eff">${esc(eff)}</span></div>${ev.desc?`<p>${esc(ev.desc)}</p>`:''}</div>`;
+        const contribTag=ev.contributor?`<span class="tw-event-contrib">梗源 @${esc(ev.contributor)}</span>`:'';
+        return `<div class="tw-event-row"><div class="tw-event-row-head"><span class="tw-event-badge" style="--vc:${vc}">${esc(vLabel)}</span><b>${esc(ev.name)}</b>${contribTag}<span class="tw-event-eff">${esc(eff)}</span></div>${ev.desc?`<p>${esc(ev.desc)}</p>`:''}</div>`;
       }).join('');
     }
     set('eventCodexCount',`已目击 ${seen.size} / ${EVENTS.length} 个事件`);
@@ -1735,6 +2894,7 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
     if(!held&&visible&&(e.key===SIGNAL_KEY||(e.key===LOCK_KEY&&!e.newValue)))claim();
   }
   function onClick(e){
+    if(shareOpen&&e.target===UI.shareModal){closeShareModal();return;}
     if(e.target===canvas){
       if(!held||s.paused)return;
       const rect=canvas.getBoundingClientRect();
@@ -1783,7 +2943,12 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
       }
       return;
     }
-    if(action==='distill')return showConfirm('蒸馏到下一代？','Token、任务等级、关卡与本代训练将重置；模型、任务解锁与权重永久保留。',()=>applyControl(()=>distill(s)));
+    if(action==='distill')return showConfirm('蒸馏到下一代？','Token、任务等级、关卡与本代训练将重置；模型、任务解锁与权重永久保留。',()=>applyControl(()=>{if(distill(s))showNotice(`蒸馏完成！第 ${s.generation} 代已上线，可点击「📸 战报」生成本代战报卡。`);}));
+    if(action==='share-report'){openShareModal();return;}
+    if(action==='close-share'){closeShareModal();return;}
+    if(action==='share-roll'){shareRoll++;setShareFeedback('');renderSharePreview();return;}
+    if(action==='share-copy'){copySharePng();return;}
+    if(action==='share-download'){downloadSharePng();return;}
     if(action==='drawer'){openDrawer(t.dataset.drawer);return;}
     if(action==='close-drawer'){closeDrawer();return;}
     if(action==='save'){
@@ -1816,8 +2981,11 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
   }
   function onResize(){if(disposed)return;relayout();visibility();}
   function onKey(e){
+    const ae=doc.activeElement;
+    if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'||ae.isContentEditable))return;
     if(e.key!=='Escape')return;
     if(!UI.confirm.hidden){closeConfirm();return;}
+    if(shareOpen){closeShareModal();return;}
     if(drawerOpen)closeDrawer();
   }
   function updateSessionNotice(notice){hostNotice=notice;renderRail();}
@@ -1840,7 +3008,7 @@ function mountGame(root,{assetData={},hostNotice=null}={}) {
   };
   visible=doc.visibilityState!=='hidden'&&root.getClientRects().length>0;
   renderPanels();relayout();updateSessionNotice(hostNotice);draw(performance.now());if(visible)claim();
-  return {updateSessionNotice,dispose(){if(disposed)return;deactivate(true);disposed=true;visible=false;observer?.disconnect();resize?.disconnect();root.removeEventListener('click',onClick);root.removeEventListener('change',onChange);doc.removeEventListener('keydown',onKey);doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',deactivate);win.removeEventListener('storage',onStorage);win.removeEventListener('resize',onResize);images.clear();loadPromises.clear();root.tokenWar=undefined;root.innerHTML='';root.classList.remove('tw-app');}};
+  return {updateSessionNotice,dispose(){if(disposed)return;deactivate(true);disposed=true;visible=false;observer?.disconnect();resize?.disconnect();root.removeEventListener('click',onClick);root.removeEventListener('change',onChange);doc.removeEventListener('keydown',onKey);doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',deactivate);win.removeEventListener('storage',onStorage);win.removeEventListener('resize',onResize);images.clear();loadPromises.clear();logoImages.clear();logoPromises.clear();root.tokenWar=undefined;root.innerHTML='';root.classList.remove('tw-app');}};
 }
 
 return {mountGame};
