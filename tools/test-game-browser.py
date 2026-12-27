@@ -3,7 +3,7 @@
 Storage is an explicit in-memory adapter, not a claim of native-origin persistence.
 """
 from pathlib import Path
-import json, subprocess, time
+import json, os, subprocess, time
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 HTML=(ROOT/'index.html').read_text()
@@ -21,7 +21,7 @@ console.log(makeSave(s,Date.now()));"""
     return subprocess.check_output(['node','--input-type=module','-e',code],cwd=ROOT,text=True).strip()
 
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or ('/usr/bin/chromium' if Path('/usr/bin/chromium').exists() else None),headless=True,args=['--no-sandbox'])
     context=browser.new_context(viewport={'width':1440,'height':1080},device_scale_factor=1,accept_downloads=True)
     errors=[];requests=[]
     def newpage(saved=None,corrupt=False):
@@ -58,17 +58,27 @@ with sync_playwright() as p:
     pg.locator('[data-role=file]').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'{"format":"wrong"}'})
     pg.wait_for_timeout(100)
     record('invalid import preserves current progress',snapshot(pg)['state']['generation']==before and '导入失败' in pg.locator('[data-role=notice]').inner_text())
+    pg.locator('[data-drawer=save]').click()
     with pg.expect_download(timeout=5000) as down:
         pg.locator('[data-action=save]').click()
     raw=Path(down.value.path()).read_text();record('export produces a valid save JSON',json.loads(raw)['format']=='token-war-save')
     # Accepted art is reused across all enabled vendors.
     mid=seed_save(1200);scene=newpage(mid);scene.wait_for_timeout(1000)
-    record('all five enabled approved atlases load',diag(scene)['loadedAtlases']==5)
-    scene.locator('[data-tab=army]').click()
-    record('model roster is ten, not seventeen vendors',scene.locator('.tw-model').count()==10)
-    scene.locator('[data-tab=tasks]').click()
+    record('wide battlefield loads ten atlases',diag(scene)['loadedAtlases']==10)
+    scene.locator('[data-stab=army]').click()
+    record('model tab refreshes on reveal',scene.locator('.tw-army-row:visible .tw-army-power').first.inner_text()!='')
+    scene.locator('[data-stab=distill]').click()
+    card=scene.locator('[data-role=shareCanvas]')
+    for _ in range(2):
+        scene.locator('[data-testid=share-report-btn]').click()
+        record('report renders on open',card.evaluate('el=>el.width>0 && el.height>0'))
+        scene.locator('[data-action=close-share]').click()
+        record('report releases bitmap on close',card.evaluate('el=>el.width===0 && el.height===0'))
     scene.screenshot(path=str(ROOT/'reports/gameplay-desktop.png'),full_page=True)
     scene.set_viewport_size({'width':390,'height':844});scene.wait_for_timeout(200)
+    scene.locator('[data-mtab=tasks]').click()
+    record('mobile task rows refresh on reveal',scene.locator('.tw-task-row:visible [data-field=level]').first.inner_text()!='')
+    scene.locator('[data-mtab=distill]').click()
     overflow=scene.evaluate('document.documentElement.scrollWidth>window.innerWidth')
     record('mobile layout has no horizontal overflow',not overflow)
     scene.screenshot(path=str(ROOT/'reports/gameplay-mobile.png'),full_page=True)
